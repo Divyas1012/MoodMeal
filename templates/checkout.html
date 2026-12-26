@@ -1,0 +1,371 @@
+{% extends "base.html" %}
+
+{% block title %}MoodMeal — Order Checkout{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+{% endblock %}
+
+{% block header %}
+<header class="sticky top-0 z-20 w-full bg-light-surface/95 backdrop-blur border-b border-light-outline-variant">
+  <div class="max-w-5xl mx-auto w-full px-page-margin sm:px-8 py-gutter-md flex items-center justify-between gap-gutter-md">
+    <div class="flex items-center gap-gutter-md">
+      <a href="{{ url_for('restaurants', food=meal.name, mood=mood) }}" aria-label="Back to Nearby kitchens"
+         class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+      </a>
+      <div class="flex flex-col">
+        <h1 class="font-headline text-headline-lg-mobile sm:text-headline-md text-light-on-surface">Your order</h1>
+        <span class="font-body text-body-sm text-light-on-surface-variant">{{ kitchen.name }} · {{ kitchen.distance }} away</span>
+      </div>
+    </div>
+  </div>
+</header>
+{% endblock %}
+
+{% block content %}
+<main class="flex-1 w-full max-w-5xl mx-auto px-page-margin sm:px-8 py-6 sm:py-10 pb-12 flex flex-col gap-gutter-xl">
+
+  <!-- Order Confirmation Banner (hidden until placed) -->
+  <section id="order-confirmed-banner" hidden class="rounded-lg bg-light-secondary-container border border-light-outline-variant p-gutter-lg flex items-start gap-gutter-md">
+    <span class="material-symbols-outlined text-[24px] text-light-on-secondary-container shrink-0" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">check_circle</span>
+    <div class="flex flex-col gap-gutter-xs">
+      <h2 class="font-headline text-title-lg text-light-on-secondary-container">Order sent to {{ kitchen.name }}</h2>
+      <p class="font-body text-body-md text-light-on-secondary-container">
+        Arriving in {{ kitchen.eta }}. Take a slow breath—dinner is handled.
+      </p>
+    </div>
+  </section>
+
+  <!-- Matched Meal Item -->
+  <section aria-labelledby="item-heading" class="flex flex-col gap-gutter-md">
+    <div class="flex items-center justify-between gap-gutter-md">
+      <h2 id="item-heading" class="font-headline text-headline-sm text-light-on-surface">Matched meal</h2>
+      <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">
+        For: {{ mood_label }}
+      </span>
+    </div>
+
+    <article class="w-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+      <div class="flex items-start gap-gutter-md">
+        <img src="{{ meal.image }}" alt="{{ meal.alt }}" class="w-20 h-20 object-cover rounded-md bg-light-surface-container shrink-0">
+        <div class="flex-1 flex flex-col gap-gutter-xs">
+          <div class="flex items-start justify-between gap-gutter-sm">
+            <h3 class="font-headline text-title-lg text-light-on-surface">{{ meal.name }}</h3>
+            <span id="item-price" class="font-label text-label-lg text-light-on-surface tabular-nums">₹{{ unit_price|int }}</span>
+          </div>
+          <p class="font-body text-body-sm text-light-on-surface-variant">
+            {{ meal.short_desc }}
+          </p>
+          <div class="pt-gutter-xs flex items-center gap-gutter-md">
+            <div class="inline-flex items-center gap-gutter-md px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low border border-light-outline-variant">
+              <button id="qty-minus" type="button" aria-label="Decrease quantity" class="text-light-on-surface hover:text-light-primary font-label text-label-lg px-gutter-xs">−</button>
+              <span id="qty-value" class="font-label text-label-md text-light-on-surface tabular-nums">1</span>
+              <button id="qty-plus" type="button" aria-label="Increase quantity" class="text-light-on-surface hover:text-light-primary font-label text-label-lg px-gutter-xs">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- Delivery Details -->
+  <section aria-labelledby="delivery-heading" class="flex flex-col gap-gutter-md">
+    <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+      <h2 id="delivery-heading" class="font-headline text-headline-sm text-light-on-surface">Delivery location</h2>
+      <button id="use-gps-btn" type="button"
+              class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm hover:bg-light-secondary hover:text-light-on-secondary transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">my_location</span>
+        <span>Use my location</span>
+      </button>
+    </div>
+    <div class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+      <!-- Interactive Delivery Pin Map -->
+      <div class="relative z-0 rounded-md overflow-hidden border border-light-outline-variant">
+        <div id="delivery-map" class="w-full h-56 z-0"></div>
+      </div>
+      <p class="font-body text-body-sm text-light-on-surface-variant">Click anywhere on the map or drag the pin to confirm your delivery spot, or type your address manually below.</p>
+
+      <div class="flex flex-col gap-gutter-xs">
+        <label for="delivery-address" class="font-label text-label-md text-light-on-surface">Delivery address</label>
+        <input id="delivery-address" type="text" value="{{ default_address }}" placeholder="Enter house/flat no., street, landmark, Bengaluru"
+               class="w-full rounded-DEFAULT bg-light-surface border border-light-outline-variant px-gutter-md py-gutter-sm text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary">
+      </div>
+
+      <div class="flex flex-col gap-gutter-xs">
+        <label for="delivery-note" class="font-label text-label-md text-light-on-surface">Delivery instructions (optional)</label>
+        <input id="delivery-note" type="text" value="Leave at door · Call on arrival"
+               class="w-full rounded-DEFAULT bg-light-surface border border-light-outline-variant px-gutter-md py-gutter-sm text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary">
+      </div>
+
+      <div class="border-t border-light-outline-variant pt-gutter-md flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">call</span>
+          <span class="font-body text-body-md text-light-on-surface">Need to check availability?</span>
+        </div>
+        <a href="tel:{{ kitchen.phone | replace(' ', '') }}" class="font-label text-label-md text-light-secondary hover:underline">{{ kitchen.phone }}</a>
+      </div>
+      <div class="border-t border-light-outline-variant pt-gutter-md flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">schedule</span>
+          <span class="font-body text-body-md text-light-on-surface">Estimated arrival</span>
+        </div>
+        <span class="font-label text-label-lg text-light-primary tabular-nums">{{ kitchen.eta }}</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Payment Method -->
+  <section aria-labelledby="payment-heading" class="flex flex-col gap-gutter-md">
+    <h2 id="payment-heading" class="font-headline text-headline-sm text-light-on-surface">Payment method</h2>
+    <div id="payment-methods" class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+      <label class="payment-option cursor-pointer rounded-lg bg-light-surface-container-lowest border-2 border-light-primary p-gutter-md flex items-center gap-gutter-md transition-colors duration-state-change">
+        <input type="radio" name="payment_method" value="phonepe" checked class="text-light-primary focus:ring-light-primary">
+        <div class="flex flex-col">
+          <span class="font-title text-title-md text-light-on-surface">PhonePe</span>
+          <span class="font-body text-body-sm text-light-on-surface-variant">Opens PhonePe app</span>
+        </div>
+      </label>
+
+      <label class="payment-option cursor-pointer rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md flex items-center gap-gutter-md transition-colors duration-state-change hover:bg-light-surface-container-low">
+        <input type="radio" name="payment_method" value="gpay" class="text-light-primary focus:ring-light-primary">
+        <div class="flex flex-col">
+          <span class="font-title text-title-md text-light-on-surface">Google Pay (GPay)</span>
+          <span class="font-body text-body-sm text-light-on-surface-variant">Opens Google Pay app</span>
+        </div>
+      </label>
+
+      <label class="payment-option cursor-pointer rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md flex items-center gap-gutter-md transition-colors duration-state-change hover:bg-light-surface-container-low">
+        <input type="radio" name="payment_method" value="paytm" class="text-light-primary focus:ring-light-primary">
+        <div class="flex flex-col">
+          <span class="font-title text-title-md text-light-on-surface">Paytm</span>
+          <span class="font-body text-body-sm text-light-on-surface-variant">Opens Paytm app</span>
+        </div>
+      </label>
+
+      <label class="payment-option cursor-pointer rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md flex items-center gap-gutter-md transition-colors duration-state-change hover:bg-light-surface-container-low">
+        <input type="radio" name="payment_method" value="upi" class="text-light-primary focus:ring-light-primary">
+        <div class="flex flex-col">
+          <span class="font-title text-title-md text-light-on-surface">Other UPI App</span>
+          <span class="font-body text-body-sm text-light-on-surface-variant">Any installed UPI app</span>
+        </div>
+      </label>
+
+      <label class="payment-option sm:col-span-2 cursor-pointer rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md flex items-center gap-gutter-md transition-colors duration-state-change hover:bg-light-surface-container-low">
+        <input type="radio" name="payment_method" value="cod" class="text-light-primary focus:ring-light-primary">
+        <div class="flex flex-col">
+          <span class="font-title text-title-md text-light-on-surface">Cash on Delivery</span>
+          <span class="font-body text-body-sm text-light-on-surface-variant">Pay when your food arrives</span>
+        </div>
+      </label>
+    </div>
+    <p class="font-body text-body-sm text-light-on-surface-variant">
+      Note: Choosing PhonePe, GPay, or Paytm redirects directly to that app (works best on mobile devices with the app installed).
+    </p>
+  </section>
+
+  <!-- Totals Breakdown -->
+  <section aria-label="Order summary" class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-sm">
+    <div class="flex items-center justify-between">
+      <span class="font-body text-body-md text-light-on-surface-variant">Subtotal</span>
+      <span id="subtotal-val" class="font-body text-body-md text-light-on-surface tabular-nums">₹{{ unit_price|int }}</span>
+    </div>
+    <div class="flex items-center justify-between">
+      <span class="font-body text-body-md text-light-on-surface-variant">Delivery fee</span>
+      <span class="font-body text-body-md text-light-on-surface tabular-nums">₹{{ delivery_fee|int }}</span>
+    </div>
+    <div class="flex items-center justify-between">
+      <span class="font-body text-body-md text-light-on-surface-variant">GST (5%)</span>
+      <span id="tax-val" class="font-body text-body-md text-light-on-surface tabular-nums">₹{{ tax|int }}</span>
+    </div>
+    <div class="border-t border-light-outline-variant pt-gutter-sm flex items-center justify-between">
+      <span class="font-headline text-title-lg text-light-on-surface">Total</span>
+      <span id="total-val" class="font-headline text-title-lg text-light-on-surface tabular-nums">₹{{ total|int }}</span>
+    </div>
+  </section>
+
+</main>
+{% endblock %}
+
+{% block bottom_nav %}
+<!-- Sticky Checkout Dock -->
+<footer class="sticky bottom-0 z-20 w-full bg-light-surface-container-lowest border-t border-light-outline-variant mt-auto">
+  <div class="max-w-5xl mx-auto w-full px-page-margin sm:px-8 py-gutter-md">
+    <button id="place-order-btn" type="button"
+            class="w-full sm:w-auto sm:min-w-[260px] sm:ml-auto flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary active:scale-[0.98]">
+      <span id="place-order-label" class="tabular-nums">Pay now · ₹{{ total|int }}</span>
+    </button>
+  </div>
+</footer>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    const unitPrice = {{ unit_price | tojson }};
+    const delivery = {{ delivery_fee | tojson }};
+    const restaurantName = {{ kitchen.name | tojson }};
+    const foodName = {{ meal.name | tojson }};
+    const mood = {{ mood | tojson }};
+    const etaText = {{ kitchen.eta | tojson }};
+    let qty = 1;
+
+    const qtyVal = document.getElementById('qty-value');
+    const itemPrice = document.getElementById('item-price');
+    const subtotalVal = document.getElementById('subtotal-val');
+    const taxVal = document.getElementById('tax-val');
+    const totalVal = document.getElementById('total-val');
+    const orderLabel = document.getElementById('place-order-label');
+    const placeOrderBtn = document.getElementById('place-order-btn');
+    const confirmedBanner = document.getElementById('order-confirmed-banner');
+
+    let currentTotal = {{ total | int }};
+    function getSelectedPayment() {
+      const checked = document.querySelector('input[name="payment_method"]:checked');
+      return checked ? checked.value : 'phonepe';
+    }
+    const paymentLabels = {
+      phonepe: 'PhonePe',
+      gpay: 'Google Pay',
+      paytm: 'Paytm',
+      upi: 'UPI app',
+      cod: 'Cash on Delivery'
+    };
+    function buildUpiDeepLink(method, amount) {
+      const am = Number(amount).toFixed(2);
+      const params = 'pa=moodmeal@ybl&pn=MoodMeal&am=' + am + '&cu=INR&tn=' + encodeURIComponent('MoodMeal - ' + foodName);
+      if (method === 'phonepe') return 'phonepe://pay?' + params;
+      if (method === 'gpay') return 'tez://upi/pay?' + params;
+      if (method === 'paytm') return 'paytmmp://pay?' + params;
+      if (method === 'upi') return 'upi://pay?' + params;
+      return null;
+    }
+
+    // Highlight active payment card
+    document.querySelectorAll('input[name="payment_method"]').forEach(function (radio) {
+      radio.addEventListener('change', function () {
+        document.querySelectorAll('.payment-option').forEach(function (card) {
+          card.classList.remove('border-2', 'border-light-primary');
+          card.classList.add('border', 'border-light-outline-variant');
+        });
+        const activeCard = radio.closest('.payment-option');
+        activeCard.classList.remove('border', 'border-light-outline-variant');
+        activeCard.classList.add('border-2', 'border-light-primary');
+        if (!placedTrackUrl) {
+          orderLabel.textContent = (radio.value === 'cod' ? 'Place order' : 'Pay now via ' + paymentLabels[radio.value]) + ' · ₹' + currentTotal;
+        }
+      });
+    });
+
+    function updateTotals() {
+      const sub = Math.round(unitPrice * qty);
+      const tax = Math.round(sub * 0.05);
+      const total = sub + Math.round(delivery) + tax;
+      currentTotal = total;
+      qtyVal.textContent = String(qty);
+      itemPrice.textContent = '₹' + sub;
+      subtotalVal.textContent = '₹' + sub;
+      taxVal.textContent = '₹' + tax;
+      totalVal.textContent = '₹' + total;
+      const m = getSelectedPayment();
+      orderLabel.textContent = (m === 'cod' ? 'Place order' : 'Pay now via ' + paymentLabels[m]) + ' · ₹' + total;
+    }
+
+    document.getElementById('qty-minus').addEventListener('click', function () {
+      if (qty > 1) { qty -= 1; updateTotals(); }
+    });
+
+    document.getElementById('qty-plus').addEventListener('click', function () {
+      if (qty < 6) { qty += 1; updateTotals(); }
+    });
+
+    let placedTrackUrl = null;
+    const addressInput = document.getElementById('delivery-address');
+
+    // Interactive Delivery Map
+    const startLat = {{ center_lat | tojson }};
+    const startLng = {{ center_lng | tojson }};
+    const dMap = L.map('delivery-map').setView([startLat, startLng], 13);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap'
+    }).addTo(dMap);
+    const pin = L.marker([startLat, startLng], { draggable: true }).addTo(dMap);
+
+    async function reverseGeocode(lat, lng) {
+      try {
+        const res = await fetch('https://nominatim.openstreetmap.org/reverse?format=json&lat=' + lat + '&lon=' + lng);
+        const data = await res.json();
+        if (data && data.display_name) {
+          addressInput.value = data.display_name;
+          return;
+        }
+      } catch (e) {}
+      addressInput.value = 'Pinned location (' + lat.toFixed(4) + ', ' + lng.toFixed(4) + '), Bengaluru';
+    }
+
+    pin.on('dragend', function () {
+      const p = pin.getLatLng();
+      reverseGeocode(p.lat, p.lng);
+    });
+    dMap.on('click', function (e) {
+      pin.setLatLng(e.latlng);
+      reverseGeocode(e.latlng.lat, e.latlng.lng);
+    });
+
+    document.getElementById('use-gps-btn').addEventListener('click', function () {
+      if (!navigator.geolocation) return alert('Geolocation not supported.');
+      navigator.geolocation.getCurrentPosition(function (pos) {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        dMap.setView([lat, lng], 16);
+        pin.setLatLng([lat, lng]);
+        reverseGeocode(lat, lng);
+      }, function () {
+        alert('Location denied — drag the pin or type your address manually.');
+      });
+    });
+
+    placeOrderBtn.addEventListener('click', async function () {
+      if (placedTrackUrl) {
+        window.location.href = placedTrackUrl;
+        return;
+      }
+      const method = getSelectedPayment();
+      placeOrderBtn.disabled = true;
+      let trackUrl = '{{ url_for("track_latest") }}';
+      try {
+        const res = await fetch('{{ url_for("place_order") }}', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            restaurant_name: restaurantName,
+            food_name: foodName,
+            mood: mood,
+            quantity: qty,
+            payment_method: method,
+            delivery_address: addressInput.value.trim()
+          })
+        });
+        const data = await res.json();
+        if (data.track_url) trackUrl = data.track_url;
+      } catch (e) {
+        // Still confirm UI gracefully
+      }
+      placedTrackUrl = trackUrl;
+      confirmedBanner.hidden = false;
+      confirmedBanner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+      const deepLink = buildUpiDeepLink(method, currentTotal);
+      if (deepLink) {
+        window.location.href = deepLink;
+      }
+
+      orderLabel.textContent = 'Track order live →';
+      placeOrderBtn.disabled = false;
+      placeOrderBtn.className = 'w-full sm:w-auto sm:min-w-[260px] sm:ml-auto flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-success text-on-success font-label text-label-lg';
+    });
+  })();
+</script>
+{% endblock %}

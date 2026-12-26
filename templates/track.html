@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+
+{% block title %}MoodMeal — Track Order{% endblock %}
+
+{% block header %}
+<header class="sticky top-0 z-20 w-full bg-light-surface/95 backdrop-blur border-b border-light-outline-variant">
+  <div class="max-w-5xl mx-auto w-full px-page-margin sm:px-8 py-gutter-md flex items-center gap-gutter-md">
+    <a href="{{ url_for('index') }}" aria-label="Back to Home"
+       class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+      <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+    </a>
+    <div class="flex flex-col">
+      <h1 class="font-headline text-headline-lg-mobile sm:text-headline-md text-light-on-surface">Track order</h1>
+      <span class="font-body text-body-sm text-light-on-surface-variant">{% if order %}Order #{{ order.id }} · {{ order.restaurant_name }}{% else %}No active order{% endif %}</span>
+    </div>
+  </div>
+</header>
+{% endblock %}
+
+{% block content %}
+<main class="flex-1 w-full max-w-5xl mx-auto px-page-margin sm:px-8 py-6 sm:py-10 flex flex-col gap-gutter-xl">
+  {% if not order %}
+  <section class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-xl flex flex-col items-center text-center gap-gutter-md">
+    <span class="material-symbols-outlined text-[40px] text-light-primary" aria-hidden="true">local_shipping</span>
+    <h2 class="font-headline text-headline-sm text-light-on-surface">No active orders yet</h2>
+    <p class="font-body text-body-md text-light-on-surface-variant">Check your mood, pick a meal from a nearby hotel, and track it live right here.</p>
+    <a href="{{ url_for('index') }}"
+       class="w-full inline-flex items-center justify-center px-gutter-xl py-gutter-md rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+      Start mood check-in
+    </a>
+  </section>
+  {% else %}
+
+  <!-- Status Banner -->
+  <section id="status-banner" class="rounded-lg border border-light-outline-variant p-gutter-lg flex items-start gap-gutter-md {% if order.status == 'delivered' %}bg-success text-on-success{% else %}bg-light-secondary-container text-light-on-secondary-container{% endif %}">
+    <span id="banner-icon" class="material-symbols-outlined text-[24px] shrink-0" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">{{ 'check_circle' if order.status == 'delivered' else 'local_shipping' }}</span>
+    <div class="flex flex-col gap-gutter-xs">
+      <h2 id="banner-title" class="font-headline text-title-lg">{{ steps[step_index].label }}</h2>
+      <p id="banner-desc" class="font-body text-body-md">{{ steps[step_index].detail }}</p>
+    </div>
+  </section>
+
+  <!-- Order Summary Card -->
+  <section class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col sm:flex-row sm:items-center gap-gutter-md">
+    <div class="flex items-center gap-gutter-md flex-1">
+      <img src="{{ order.meal.image }}" alt="{{ order.meal.alt }}" class="w-16 h-16 object-cover rounded-md bg-light-surface-container shrink-0">
+      <div class="flex-1 flex flex-col gap-gutter-xs">
+        <h3 class="font-headline text-title-lg text-light-on-surface">{{ order.food_name }}</h3>
+        <p class="font-body text-body-sm text-light-on-surface-variant">{{ order.restaurant_name }} · {{ order.distance }} · ETA {{ order.eta }}</p>
+        <p class="font-body text-body-sm text-light-on-surface-variant">{{ order.kitchen.address }}</p>
+      </div>
+    </div>
+    <a href="tel:{{ order.kitchen.phone | replace(' ', '') }}"
+       class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md hover:bg-light-secondary hover:text-light-on-secondary transition-colors duration-state-change shrink-0">
+      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">call</span>
+      <span>Call hotel</span>
+    </a>
+  </section>
+
+  <!-- Timeline -->
+  <section aria-label="Delivery progress" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+    <h2 class="font-headline text-headline-sm text-light-on-surface">Delivery progress</h2>
+    <ol id="timeline-list" class="flex flex-col gap-gutter-md">
+      {% for step in steps %}
+      {% set idx = loop.index0 %}
+      {% set done = idx <= step_index %}
+      <li data-step-idx="{{ idx }}" class="timeline-step flex items-start gap-gutter-md">
+        <span class="step-dot inline-flex items-center justify-center w-8 h-8 rounded-full shrink-0 font-label text-label-sm {% if done %}bg-light-primary text-light-on-primary{% else %}bg-light-surface-container text-light-on-surface-variant border border-light-outline-variant{% endif %}">
+          {% if done %}
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check</span>
+          {% else %}
+          {{ idx + 1 }}
+          {% endif %}
+        </span>
+        <div class="flex flex-col gap-gutter-xs pt-gutter-xs">
+          <span class="step-label font-title text-title-md {% if done %}text-light-on-surface{% else %}text-light-on-surface-variant{% endif %}">{{ step.label }}</span>
+          <span class="font-body text-body-sm text-light-on-surface-variant">{{ step.detail }}</span>
+        </div>
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
+
+  <!-- Interactive Actions -->
+  <section class="flex flex-col gap-gutter-sm">
+    <button id="advance-btn" type="button" {% if order.status == 'delivered' %}hidden{% endif %}
+            class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">update</span>
+      <span>Simulate next update</span>
+    </button>
+
+    <button id="confirm-received-btn" type="button" {% if order.status == 'delivered' %}hidden{% endif %}
+            class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-light-surface-container-lowest text-light-primary border border-light-outline-variant font-label text-label-lg hover:bg-light-surface-container-low transition-colors duration-state-change">
+      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span>
+      <span>Confirm order received</span>
+    </button>
+
+    <a href="{{ url_for('index') }}" id="done-home-link" {% if order.status != 'delivered' %}hidden{% endif %}
+       class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-success text-on-success font-label text-label-lg">
+      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">mood</span>
+      <span>Order received — back to Home</span>
+    </a>
+  </section>
+
+  {% endif %}
+</main>
+{% endblock %}
+
+{% block scripts %}
+{% if order %}
+<script>
+  (function () {
+    const orderRef = {{ order.id | string | tojson }};
+    const steps = {{ steps | tojson }};
+    const banner = document.getElementById('status-banner');
+    const bannerIcon = document.getElementById('banner-icon');
+    const bannerTitle = document.getElementById('banner-title');
+    const bannerDesc = document.getElementById('banner-desc');
+    const advanceBtn = document.getElementById('advance-btn');
+    const confirmBtn = document.getElementById('confirm-received-btn');
+    const doneHomeLink = document.getElementById('done-home-link');
+    const stepEls = document.querySelectorAll('.timeline-step');
+
+    function renderStep(stepIndex) {
+      const current = steps[stepIndex] || steps[0];
+      bannerTitle.textContent = current.label;
+      bannerDesc.textContent = current.detail;
+
+      stepEls.forEach(function (el) {
+        const idx = parseInt(el.dataset.stepIdx, 10);
+        const dot = el.querySelector('.step-dot');
+        const label = el.querySelector('.step-label');
+        if (idx <= stepIndex) {
+          dot.className = 'step-dot inline-flex items-center justify-center w-8 h-8 rounded-full shrink-0 font-label text-label-sm bg-light-primary text-light-on-primary';
+          dot.innerHTML = '<span class="material-symbols-outlined text-[16px]" aria-hidden="true">check</span>';
+          label.className = 'step-label font-title text-title-md text-light-on-surface';
+        } else {
+          dot.className = 'step-dot inline-flex items-center justify-center w-8 h-8 rounded-full shrink-0 font-label text-label-sm bg-light-surface-container text-light-on-surface-variant border border-light-outline-variant';
+          dot.textContent = String(idx + 1);
+          label.className = 'step-label font-title text-title-md text-light-on-surface-variant';
+        }
+      });
+
+      if (current.key === 'delivered') {
+        banner.className = 'rounded-lg border border-light-outline-variant p-gutter-lg flex items-start gap-gutter-md bg-success text-on-success';
+        bannerIcon.textContent = 'check_circle';
+        advanceBtn.hidden = true;
+        confirmBtn.hidden = true;
+        doneHomeLink.hidden = false;
+      }
+    }
+
+    async function updateStatus(targetStatus) {
+      const body = targetStatus ? { status: targetStatus } : {};
+      const res = await fetch('/api/order/' + encodeURIComponent(orderRef) + '/advance', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      const data = await res.json();
+      if (data.success) {
+        renderStep(data.step_index);
+      }
+    }
+
+    if (advanceBtn) advanceBtn.addEventListener('click', function () { updateStatus(null); });
+    if (confirmBtn) confirmBtn.addEventListener('click', function () { updateStatus('delivered'); });
+  })();
+</script>
+{% endif %}
+{% endblock %}

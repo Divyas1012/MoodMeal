@@ -1,0 +1,254 @@
+{% extends "base.html" %}
+
+{% block title %}MoodMeal — Nearby Hotels in Bengaluru{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+{% endblock %}
+
+{% block header %}
+<header class="sticky top-0 z-20 w-full bg-light-surface/95 backdrop-blur border-b border-light-outline-variant">
+  <div class="max-w-6xl mx-auto w-full px-page-margin sm:px-8 py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+    <div class="flex items-center gap-gutter-md">
+      <a href="{{ url_for('index', mood=mood) }}" aria-label="Back to Mood Check-In"
+         class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface transition-colors duration-state-change hover:bg-light-surface-container-low">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+      </a>
+      <div class="flex flex-col">
+        <h1 class="font-headline text-headline-lg-mobile sm:text-headline-md text-light-on-surface">Nearby hotels</h1>
+        <span class="font-body text-body-sm text-light-on-surface-variant">Bengaluru, India · Open now</span>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-gutter-sm">
+      <button id="locate-btn" type="button"
+              class="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md hover:bg-light-secondary hover:text-light-on-secondary transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">my_location</span>
+        <span>Use my location</span>
+      </button>
+      <button id="toggle-map-btn" type="button"
+              class="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">map</span>
+        <span id="toggle-map-label">Hide map</span>
+      </button>
+    </div>
+  </div>
+</header>
+{% endblock %}
+
+{% block content %}
+<main class="flex-1 w-full max-w-6xl mx-auto px-page-margin sm:px-8 py-6 sm:py-10 flex flex-col gap-gutter-xl">
+
+  <!-- Search Food Bar -->
+  <form action="{{ url_for('search_food') }}" method="GET" class="flex flex-col sm:flex-row gap-gutter-sm max-w-2xl">
+    <div class="relative flex-1">
+      <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+      <input type="search" name="q" placeholder="Search another dish to order from these hotels..."
+             class="w-full rounded-full bg-light-surface-container-lowest border border-light-outline-variant pl-11 pr-4 py-3 text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary">
+    </div>
+    <button type="submit"
+            class="inline-flex items-center justify-center gap-gutter-xs px-gutter-xl py-3 rounded-full bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container transition-colors duration-state-change shrink-0">
+      <span>Search food</span>
+    </button>
+  </form>
+
+  <!-- Selected Mood-Matched Dish Summary -->
+  <section aria-label="Selected mood match">
+    <article class="w-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col sm:flex-row sm:items-center gap-gutter-md">
+      <img src="{{ meal.image }}" alt="{{ meal.alt }}" class="w-20 h-20 object-cover rounded-md bg-light-surface-container shrink-0">
+      <div class="flex flex-col gap-gutter-xs flex-1">
+        <span class="inline-flex self-start items-center px-gutter-sm py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">
+          For: {{ mood_label }}
+        </span>
+        <h2 class="font-headline text-title-lg text-light-on-surface">{{ meal.name }}</h2>
+        <p class="font-body text-body-sm text-light-on-surface-variant text-pretty">
+          {{ meal.description }}
+        </p>
+      </div>
+      <span class="font-headline text-headline-sm text-light-primary tabular-nums">From ₹{{ kitchens[0].price|int }}</span>
+    </article>
+  </section>
+
+  <!-- Interactive Bangalore Map -->
+  <section id="map-section" aria-label="Nearby hotels map" class="relative z-0 rounded-xl overflow-hidden border border-light-outline-variant bg-light-surface-container-lowest shadow-sm">
+    <div id="hotels-map" class="w-full h-72 sm:h-96 z-0"></div>
+  </section>
+
+  <!-- Quick Filter Chips -->
+  <section aria-label="Filter nearby hotels" class="flex flex-wrap items-center gap-gutter-sm">
+    <button data-filter="distance" aria-pressed="true" type="button"
+            class="kitchen-filter inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-light-primary text-light-on-primary border border-light-primary font-label text-label-md transition-colors duration-state-change">
+      <span>Nearest first</span>
+    </button>
+    <button data-filter="eta" aria-pressed="false" type="button"
+            class="kitchen-filter inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-md transition-colors duration-state-change hover:bg-light-surface-container-low">
+      <span>Fastest ETA</span>
+    </button>
+    <button data-filter="rating" aria-pressed="false" type="button"
+            class="kitchen-filter inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-md transition-colors duration-state-change hover:bg-light-surface-container-low">
+      <span>Top rated</span>
+    </button>
+  </section>
+
+  <!-- Nearby Hotels List -->
+  <section aria-labelledby="kitchens-list-heading" class="flex flex-col gap-gutter-md">
+    <div class="flex items-baseline justify-between gap-gutter-md">
+      <h2 id="kitchens-list-heading" class="font-headline text-headline-sm text-light-on-surface">
+        {{ kitchens|length }} hotels nearby in Bengaluru
+      </h2>
+      <span id="sort-label" class="font-label text-label-md text-light-on-surface-variant shrink-0">By distance</span>
+    </div>
+
+    <div id="kitchens-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg">
+      {% for kitchen in kitchens %}
+      <article data-distance="{{ kitchen.distance_val }}" data-eta="{{ kitchen.eta_val }}" data-rating="{{ kitchen.rating }}"
+               class="card-lift kitchen-card w-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-sm">
+          <header class="flex items-start justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex flex-wrap items-center gap-gutter-xs">
+                <h3 class="font-headline text-title-lg text-light-on-surface">{{ kitchen.name }}</h3>
+                {% if kitchen.badge %}
+                <span class="px-gutter-sm py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">{{ kitchen.badge }}</span>
+                {% endif %}
+              </div>
+              <p class="font-body text-body-sm text-light-on-surface-variant tabular-nums">
+                {{ kitchen.distance }} · {{ kitchen.eta }} · {{ kitchen.rating }} ★ ({{ kitchen.reviews }})
+              </p>
+            </div>
+            <span class="font-label text-label-lg text-light-primary tabular-nums shrink-0">₹{{ kitchen.price|int }}</span>
+          </header>
+
+          <p class="font-body text-body-sm text-light-on-surface-variant flex items-start gap-1">
+            <span class="material-symbols-outlined text-[16px] text-light-primary shrink-0 mt-0.5" aria-hidden="true">location_on</span>
+            <span>{{ kitchen.address }}</span>
+          </p>
+
+          <p class="font-body text-body-md text-light-on-surface-variant text-pretty">
+            {{ kitchen.description }}
+          </p>
+        </div>
+
+        <footer class="pt-gutter-xs flex flex-col gap-gutter-sm">
+          <a href="{{ url_for('checkout', food=meal.name, kitchen=kitchen.name, mood=mood) }}"
+             class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full font-label text-label-lg transition-colors duration-state-change {% if kitchen.primary %}bg-light-primary text-light-on-primary hover:bg-light-primary-container{% else %}bg-light-surface-container-lowest text-light-primary border border-light-outline-variant hover:bg-light-surface-container-low{% endif %}">
+            <span>Order from hotel</span>
+          </a>
+          <a href="tel:{{ kitchen.phone | replace(' ', '') }}"
+             class="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-light-secondary-container/70 text-light-on-secondary-container font-label text-label-md hover:bg-light-secondary-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">call</span>
+            <span>Call {{ kitchen.phone }}</span>
+          </a>
+        </footer>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    const centerLat = {{ center_lat | tojson }};
+    const centerLng = {{ center_lng | tojson }};
+    const kitchens = {{ kitchens | tojson }};
+    const mealName = {{ meal.name | tojson }};
+    const mood = {{ mood | tojson }};
+    const checkoutBase = {{ url_for('checkout') | tojson }};
+
+    // Initialize Leaflet Map
+    const mapSection = document.getElementById('map-section');
+    const toggleBtn = document.getElementById('toggle-map-btn');
+    const toggleLabel = document.getElementById('toggle-map-label');
+    const map = L.map('hotels-map').setView([centerLat, centerLng], 12);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 18,
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    // User location marker
+    L.circleMarker([centerLat, centerLng], {
+      radius: 8,
+      fillColor: '#063374',
+      color: '#FFFFFF',
+      weight: 2,
+      opacity: 1,
+      fillOpacity: 1
+    }).addTo(map).bindPopup('<strong>Your location</strong><br>Bengaluru');
+
+    const bounds = [[centerLat, centerLng]];
+    kitchens.forEach(function (k) {
+      bounds.push([k.lat, k.lng]);
+      const orderUrl = checkoutBase + '?food=' + encodeURIComponent(mealName) + '&kitchen=' + encodeURIComponent(k.name) + '&mood=' + encodeURIComponent(mood);
+      const tel = k.phone.replace(/\s+/g, '');
+      const popupHtml = `
+        <div style="min-width:180px;font-family:Inter,sans-serif;">
+          <strong>${k.name}</strong><br>
+          <span style="color:#434750;font-size:12px;">${k.distance} · ${k.rating} ★ · ₹${Math.round(k.price)}</span><br>
+          <span style="color:#434750;font-size:11px;">${k.address}</span><br>
+          <div style="margin-top:6px;display:flex;gap:8px;">
+            <a href="${orderUrl}" style="color:#063374;font-weight:600;">Order</a>
+            <a href="tel:${tel}" style="color:#9A442D;font-weight:600;">Call</a>
+          </div>
+        </div>`;
+      L.marker([k.lat, k.lng]).addTo(map).bindPopup(popupHtml);
+    });
+    map.fitBounds(bounds, { padding: [30, 30] });
+
+    // Toggle Map
+    toggleBtn.addEventListener('click', function () {
+      const hidden = mapSection.hidden;
+      mapSection.hidden = !hidden;
+      toggleLabel.textContent = hidden ? 'Hide map' : 'Show map';
+      if (hidden) {
+        setTimeout(function () { map.invalidateSize(); }, 100);
+      }
+    });
+
+    // Browser Geolocation
+    document.getElementById('locate-btn').addEventListener('click', function () {
+      if (!navigator.geolocation) {
+        alert('Geolocation is not supported by your browser.');
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(function (pos) {
+        const lat = pos.coords.latitude.toFixed(5);
+        const lng = pos.coords.longitude.toFixed(5);
+        window.location.href = '{{ url_for("restaurants") }}?food=' + encodeURIComponent(mealName) + '&mood=' + encodeURIComponent(mood) + '&lat=' + lat + '&lng=' + lng;
+      }, function () {
+        alert('Location access denied. Showing hotels near central Bengaluru.');
+      });
+    });
+
+    // Sorting filters
+    const filters = document.querySelectorAll('.kitchen-filter');
+    const grid = document.getElementById('kitchens-grid');
+    const sortLabel = document.getElementById('sort-label');
+    const cards = Array.from(document.querySelectorAll('.kitchen-card'));
+    const labelMap = { distance: 'By distance', eta: 'By ETA', rating: 'By rating' };
+
+    filters.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const mode = btn.dataset.filter;
+        filters.forEach(function (other) {
+          other.setAttribute('aria-pressed', 'false');
+          other.className = 'kitchen-filter inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-md transition-colors duration-state-change hover:bg-light-surface-container-low';
+        });
+        btn.setAttribute('aria-pressed', 'true');
+        btn.className = 'kitchen-filter inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-light-primary text-light-on-primary border border-light-primary font-label text-label-md transition-colors duration-state-change';
+
+        const sorted = cards.slice();
+        if (mode === 'eta') sorted.sort((a, b) => parseFloat(a.dataset.eta) - parseFloat(b.dataset.eta));
+        else if (mode === 'rating') sorted.sort((a, b) => parseFloat(b.dataset.rating) - parseFloat(a.dataset.rating));
+        else sorted.sort((a, b) => parseFloat(a.dataset.distance) - parseFloat(b.dataset.distance));
+
+        sorted.forEach(c => grid.appendChild(c));
+        sortLabel.textContent = labelMap[mode] || 'By distance';
+      });
+    });
+  })();
+</script>
+{% endblock %}

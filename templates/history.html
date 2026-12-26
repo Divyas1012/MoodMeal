@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}History - MoodMeal AI{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <h1 class="text-3xl font-bold text-gold mb-8">Your History</h1>
+
+    <div class="grid lg:grid-cols-3 gap-8">
+        <!-- Mood History -->
+        <div class="lg:col-span-2 bg-rich-black rounded-lg border border-gold p-6">
+            <h2 class="text-2xl font-semibold text-gold mb-4">Mood History</h2>
+            <div class="space-y-4 max-h-96 overflow-y-auto">
+                {% for mood in mood_history %}
+                <div class="flex items-center justify-between p-4 border border-gold rounded-lg">
+                    <div class="flex items-center space-x-4">
+                        <div class="text-2xl">
+                            {% if mood.final_mood == 'happy' %}😊
+                            {% elif mood.final_mood == 'sad' %}😢
+                            {% elif mood.final_mood == 'angry' %}😠
+                            {% elif mood.final_mood == 'anxious' %}😰
+                            {% elif mood.final_mood == 'neutral' %}😐
+                            {% else %}😊{% endif %}
+                        </div>
+                        <div>
+                            <p class="text-gold font-semibold capitalize">{{ mood.final_mood }}</p>
+                            <p class="text-gray-300 text-sm">{{ mood.timestamp.strftime('%Y-%m-%d %H:%M') }}</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        {% if mood.face_emotion %}
+                        <p class="text-gray-300 text-sm">Face: {{ mood.face_emotion }}</p>
+                        {% endif %}
+                        {% if mood.voice_emotion %}
+                        <p class="text-gray-300 text-sm">Voice: {{ mood.voice_emotion }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+                {% else %}
+                <p class="text-gray-300 text-center py-8">No mood history yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Order History -->
+        <div class="bg-rich-black rounded-lg border border-gold p-6">
+            <h2 class="text-2xl font-semibold text-gold mb-4">Recent Orders</h2>
+            <div class="space-y-4 max-h-96 overflow-y-auto">
+                {% for order in orders %}
+                <div class="p-4 border border-gold rounded-lg">
+                    <div class="flex justify-between items-start mb-2">
+                        <h3 class="text-gold font-semibold">{{ order.food_name }}</h3>
+                        <span class="bg-gold text-rich-black px-2 py-1 rounded text-xs font-semibold">
+                            {{ order.status }}
+                        </span>
+                    </div>
+                    <p class="text-gray-300 text-sm mb-2">{{ order.restaurant_name }}</p>
+                    <p class="text-gray-400 text-xs">{{ order.order_date.strftime('%Y-%m-%d %H:%M') }}</p>
+                </div>
+                {% else %}
+                <p class="text-gray-300 text-center py-8">No orders yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Food Recommendation History -->
+    <div class="bg-rich-black rounded-lg border border-gold p-6 mt-8">
+        <h2 class="text-2xl font-semibold text-gold mb-4">Food Recommendation History</h2>
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {% for food in food_history %}
+            <div class="border border-gold rounded-lg p-4">
+                <h3 class="text-gold font-semibold mb-2">{{ food.food_name }}</h3>
+                <p class="text-gray-300 text-sm mb-2">Mood: <span class="capitalize">{{ food.mood_before }}</span></p>
+                <p class="text-gray-400 text-xs">{{ food.timestamp.strftime('%Y-%m-%d') }}</p>
+            </div>
+            {% else %}
+            <p class="text-gray-300 col-span-3 text-center py-8">No food recommendation history yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

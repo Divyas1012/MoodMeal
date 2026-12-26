@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+
+{% block title %}MoodMeal — Mood Check-In &amp; Match{% endblock %}
+
+{% block content %}
+<main class="flex-1 w-full max-w-6xl mx-auto px-page-margin sm:px-8 py-6 sm:py-10 pb-12 flex flex-col gap-gutter-xl sm:gap-10">
+
+  <!-- Mood Check-In Hero -->
+  <section aria-labelledby="checkin-heading" class="flex flex-col gap-gutter-md">
+    <div class="flex flex-col gap-gutter-xs">
+      <h1 id="checkin-heading" class="font-display text-display-lg-mobile sm:text-display-lg text-light-on-surface text-balance">
+        How are you feeling right now?
+      </h1>
+      <p class="font-body text-body-md sm:text-body-lg text-light-on-surface-variant text-pretty max-w-2xl">
+        Skip the endless menus. Pick your state or let MoodMeal sense the moment.
+      </p>
+    </div>
+
+    <!-- Food Search Bar -->
+    <form action="{{ url_for('search_food') }}" method="GET" class="flex flex-col sm:flex-row gap-gutter-sm max-w-2xl">
+      <div class="relative flex-1">
+        <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+        <input type="search" name="q" placeholder="Search for food (ramen, bowl, mac &amp; cheese, smoothie)..."
+               class="w-full rounded-full bg-light-surface-container-lowest border border-light-outline-variant pl-11 pr-4 py-3 text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary">
+      </div>
+      <button type="submit"
+              class="inline-flex items-center justify-center gap-gutter-xs px-gutter-xl py-3 rounded-full bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container transition-colors duration-state-change shrink-0">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">search</span>
+        <span>Search</span>
+      </button>
+    </form>
+
+    <!-- Auto-Detect Action -->
+    <div class="flex flex-wrap items-center gap-gutter-sm">
+      <button id="detect-mood-btn" type="button"
+              class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-secondary hover:text-light-on-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-secondary">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">auto_awesome</span>
+        <span id="detect-mood-label">Detect my mood</span>
+      </button>
+      <a href="{{ url_for('detect_mood') }}"
+         class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant font-label text-label-md hover:bg-light-surface-container-low transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">photo_camera</span>
+        <span>Camera scan</span>
+      </a>
+      <span id="detect-status" class="font-body text-body-sm text-light-on-surface-variant w-full" hidden>
+        Evening pace · steady warmth
+      </span>
+    </div>
+
+    <!-- Mood Selector Chips -->
+    <div role="group" aria-label="Select your current emotional state" class="flex flex-wrap items-center gap-gutter-sm">
+      {% for option in mood_options %}
+      {% set is_sel = option.key == selected_mood %}
+      <button data-mood="{{ option.key }}"
+              aria-pressed="{{ 'true' if is_sel else 'false' }}"
+              type="button"
+              class="mood-chip inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full font-label text-label-md transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary {% if is_sel %}bg-light-primary text-light-on-primary border border-light-primary{% else %}bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low{% endif %}">
+        <span>{{ option.label }}</span>
+      </button>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Curated Meal Matches -->
+  <section aria-labelledby="matches-heading" class="flex flex-col gap-gutter-md">
+    <div class="flex items-baseline justify-between gap-gutter-md">
+      <h2 id="matches-heading" class="font-headline text-headline-sm text-light-on-surface">
+        {{ mood_headings[selected_mood] }}
+      </h2>
+      <span id="matches-count" class="font-label text-label-md text-light-primary shrink-0">{{ meals|length }} nearby</span>
+    </div>
+
+    <div id="meal-cards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg">
+      {% for meal in meals %}
+      <a href="{{ url_for('restaurants', food=meal.name, mood=selected_mood) }}"
+         class="card-lift w-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
+        <header class="flex items-start justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <h3 class="font-headline text-title-lg text-light-on-surface">{{ meal.name }}</h3>
+            <p class="font-body text-body-sm text-light-on-surface-variant tabular-nums">{{ meal.restaurant }} · {{ meal.distance }} · {{ meal.eta }}</p>
+          </div>
+          <span class="font-label text-label-lg text-light-primary tabular-nums">₹{{ meal.price|int }}</span>
+        </header>
+        <div class="overflow-hidden rounded-md bg-light-surface-container">
+          <img src="{{ meal.image }}" alt="{{ meal.alt }}" class="w-full h-44 object-cover">
+        </div>
+        <div class="flex flex-col gap-gutter-sm">
+          <p class="font-body text-body-md text-light-on-surface-variant text-pretty">
+            {{ meal.description }}
+          </p>
+          {% if meal.why_good %}
+          <div class="rounded-md bg-light-surface-container-low border border-light-outline-variant/60 p-gutter-sm flex items-start gap-gutter-xs">
+            <span class="material-symbols-outlined text-[16px] text-light-primary shrink-0 mt-0.5" aria-hidden="true">psychology</span>
+            <p class="font-body text-body-sm text-light-on-surface-variant">
+              <strong class="font-label text-label-sm text-light-on-surface">Why it helps:</strong> {{ meal.why_good }}
+            </p>
+          </div>
+          {% endif %}
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">
+              {{ meal.tag }}
+            </span>
+            <span class="inline-flex items-center gap-gutter-xs font-label text-label-md text-light-primary">
+              {{ meal.kitchens_count }} kitchens nearby
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+            </span>
+          </div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+
+    <div class="pt-gutter-md flex justify-center">
+      <a href="{{ url_for('search_food') }}"
+         class="inline-flex items-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-primary font-label text-label-lg hover:bg-light-secondary-container hover:text-light-on-secondary-container transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">restaurant_menu</span>
+        <span>Browse all dishes</span>
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+      </a>
+    </div>
+  </section>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    const moodHeadings = {{ mood_headings | tojson }};
+    const allMoodMeals = {{ all_mood_meals | tojson }};
+    const restaurantsUrlBase = {{ url_for('restaurants') | tojson }};
+
+    const chips = document.querySelectorAll('.mood-chip');
+    const heading = document.getElementById('matches-heading');
+    const countEl = document.getElementById('matches-count');
+    const cardsEl = document.getElementById('meal-cards');
+    const detectBtn = document.getElementById('detect-mood-btn');
+    const detectLabel = document.getElementById('detect-mood-label');
+    const detectStatus = document.getElementById('detect-status');
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+
+    function renderMeals(moodKey) {
+      const meals = allMoodMeals[moodKey] || [];
+      if (countEl) countEl.textContent = meals.length + ' nearby';
+      if (!cardsEl) return;
+      cardsEl.innerHTML = meals.map(function (meal) {
+        const href = restaurantsUrlBase + '?food=' + encodeURIComponent(meal.name) + '&mood=' + encodeURIComponent(moodKey);
+        return `
+          <a href="${href}"
+             class="card-lift w-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
+            <header class="flex items-start justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 class="font-headline text-title-lg text-light-on-surface">${escapeHtml(meal.name)}</h3>
+                <p class="font-body text-body-sm text-light-on-surface-variant tabular-nums">${escapeHtml(meal.restaurant)} · ${escapeHtml(meal.distance)} · ${escapeHtml(meal.eta)}</p>
+              </div>
+              <span class="font-label text-label-lg text-light-primary tabular-nums">₹${Math.round(Number(meal.price))}</span>
+            </header>
+            <div class="overflow-hidden rounded-md bg-light-surface-container">
+              <img src="${escapeHtml(meal.image)}" alt="${escapeHtml(meal.alt)}" class="w-full h-44 object-cover">
+            </div>
+            <div class="flex flex-col gap-gutter-sm">
+              <p class="font-body text-body-md text-light-on-surface-variant text-pretty">
+                ${escapeHtml(meal.description)}
+              </p>
+              ${meal.why_good ? `<div class="rounded-md bg-light-surface-container-low border border-light-outline-variant/60 p-gutter-sm flex items-start gap-gutter-xs"><span class="material-symbols-outlined text-[16px] text-light-primary shrink-0 mt-0.5" aria-hidden="true">psychology</span><p class="font-body text-body-sm text-light-on-surface-variant"><strong class="font-label text-label-sm text-light-on-surface">Why it helps:</strong> ${escapeHtml(meal.why_good)}</p></div>` : ''}
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">
+                  ${escapeHtml(meal.tag)}
+                </span>
+                <span class="inline-flex items-center gap-gutter-xs font-label text-label-md text-light-primary">
+                  ${meal.kitchens_count} kitchens nearby
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+                </span>
+              </div>
+            </div>
+          </a>`;
+      }).join('');
+    }
+
+    function selectMood(moodKey) {
+      chips.forEach(function (chip) {
+        const isSelected = chip.dataset.mood === moodKey;
+        chip.setAttribute('aria-pressed', String(isSelected));
+        chip.className = 'mood-chip inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full font-label text-label-md transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary ' +
+          (isSelected
+            ? 'bg-light-primary text-light-on-primary border border-light-primary'
+            : 'bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low');
+      });
+      if (heading && moodHeadings[moodKey]) {
+        heading.textContent = moodHeadings[moodKey];
+      }
+      renderMeals(moodKey);
+    }
+
+    chips.forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        selectMood(chip.dataset.mood);
+      });
+    });
+
+    if (detectBtn) {
+      detectBtn.addEventListener('click', function () {
+        selectMood('relaxed');
+        detectLabel.textContent = 'Detected: Relaxed';
+        detectStatus.hidden = false;
+      });
+    }
+  })();
+</script>
+{% endblock %}

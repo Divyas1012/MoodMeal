@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}MoodMeal — Sign In{% endblock %}
+
+{% block header %}{% endblock %}
+
+{% block bottom_nav %}{% endblock %}
+
+{% block content %}
+<main class="flex-1 w-full max-w-md mx-auto px-page-margin py-12 flex flex-col justify-center gap-gutter-xl">
+  <div class="flex flex-col items-center text-center gap-gutter-sm">
+    <img src="{{ url_for('static', filename='image/logo_transparent.png') }}" alt="MoodMeal — Track Your Mood, Find Your Meal" class="h-28 w-auto object-contain">
+    <h1 class="font-display text-display-lg-mobile text-light-on-surface">Welcome back</h1>
+    <p class="font-body text-body-md text-light-on-surface-variant">Sign in to save your mood history, preferences, and orders.</p>
+  </div>
+
+  {% if error %}
+  <div class="rounded-md bg-light-error-container text-light-on-error-container p-gutter-md font-body text-body-md">
+    {{ error }}
+  </div>
+  {% endif %}
+
+  <form method="POST" class="flex flex-col gap-gutter-lg">
+    <div class="flex flex-col gap-gutter-xs">
+      <label for="email" class="font-label text-label-md text-light-on-surface">Email</label>
+      <input id="email" name="email" type="email" required placeholder="you@example.com"
+             class="w-full rounded-DEFAULT bg-light-surface-container-lowest border border-light-outline-variant px-gutter-lg py-gutter-md text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary">
+    </div>
+
+    <div class="flex flex-col gap-gutter-xs">
+      <label for="password" class="font-label text-label-md text-light-on-surface">Password</label>
+      <input id="password" name="password" type="password" required placeholder="••••••••"
+             class="w-full rounded-DEFAULT bg-light-surface-container-lowest border border-light-outline-variant px-gutter-lg py-gutter-md text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary">
+    </div>
+
+    <button type="submit"
+            class="w-full inline-flex items-center justify-center px-gutter-xl py-gutter-md rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+      Sign in
+    </button>
+  </form>
+
+  <p class="text-center font-body text-body-md text-light-on-surface-variant">
+    New to MoodMeal?
+    <a href="{{ url_for('signup') }}" class="font-label text-label-md text-light-primary hover:underline">Create an account</a>
+  </p>
+</main>
+{% endblock %}

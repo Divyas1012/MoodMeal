@@ -1,0 +1,285 @@
+{% extends "base.html" %}
+
+{% block title %}MoodMeal — Analyze Your Mood{% endblock %}
+
+{% block header %}
+<header class="sticky top-0 z-20 w-full bg-light-surface/95 backdrop-blur border-b border-light-outline-variant">
+  <div class="max-w-4xl mx-auto w-full px-page-margin sm:px-8 py-gutter-md flex items-center gap-gutter-md">
+    <a href="{{ url_for('index') }}" aria-label="Back to Home"
+       class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+      <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+    </a>
+    <div class="flex flex-col">
+      <h1 class="font-headline text-headline-lg-mobile sm:text-headline-md text-light-on-surface">Analyze mood</h1>
+      <span class="font-body text-body-sm text-light-on-surface-variant">Face, speech, or manual check-in</span>
+    </div>
+  </div>
+</header>
+{% endblock %}
+
+{% block content %}
+<main class="flex-1 w-full max-w-4xl mx-auto px-page-margin sm:px-8 py-6 sm:py-10 flex flex-col gap-gutter-xl">
+
+  <!-- Mode Switcher Chips -->
+  <div role="tablist" aria-label="Mood analysis method" class="grid grid-cols-3 gap-gutter-sm">
+    <button type="button" role="tab" data-tab="face" aria-selected="true"
+            class="mode-tab inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-light-primary text-light-on-primary border border-light-primary font-label text-label-md transition-colors duration-state-change">
+      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">face</span>
+      <span>Face</span>
+    </button>
+    <button type="button" role="tab" data-tab="speech" aria-selected="false"
+            class="mode-tab inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-md transition-colors duration-state-change hover:bg-light-surface-container-low">
+      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">mic</span>
+      <span>Speech</span>
+    </button>
+    <button type="button" role="tab" data-tab="manual" aria-selected="false"
+            class="mode-tab inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-md transition-colors duration-state-change hover:bg-light-surface-container-low">
+      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">touch_app</span>
+      <span>Manual</span>
+    </button>
+  </div>
+
+  <!-- FACE PANEL -->
+  <section id="panel-face" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+    <div class="relative w-full aspect-[4/3] rounded-md overflow-hidden bg-light-surface-container flex items-center justify-center">
+      <video id="video" autoplay playsinline muted class="w-full h-full object-cover hidden"></video>
+      <canvas id="canvas" class="hidden"></canvas>
+      <div id="camera-placeholder" class="flex flex-col items-center gap-gutter-sm text-light-on-surface-variant px-gutter-lg text-center">
+        <span class="material-symbols-outlined text-[40px] text-light-primary" aria-hidden="true">photo_camera</span>
+        <p class="font-body text-body-md">Start your camera or upload a photo to analyze your facial expression.</p>
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-gutter-sm">
+      <button id="start-camera" type="button"
+              class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">videocam</span>
+        <span>Start camera</span>
+      </button>
+
+      <button id="capture-btn" type="button" hidden
+              class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-lg hover:bg-light-secondary hover:text-light-on-secondary transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">auto_awesome</span>
+        <span>Analyze face</span>
+      </button>
+
+      <label class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md rounded-full bg-light-surface-container-lowest text-light-primary border border-light-outline-variant font-label text-label-lg cursor-pointer hover:bg-light-surface-container-low transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">upload</span>
+        <span>Upload a photo</span>
+        <input id="photo-upload" type="file" accept="image/*" class="hidden">
+      </label>
+    </div>
+  </section>
+
+  <!-- SPEECH PANEL -->
+  <section id="panel-speech" hidden class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+    <div class="flex flex-col items-center gap-gutter-sm py-gutter-md text-center">
+      <button id="mic-btn" type="button"
+              class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-light-secondary-container text-light-on-secondary-container transition-colors duration-state-change hover:bg-light-secondary hover:text-light-on-secondary">
+        <span id="mic-icon" class="material-symbols-outlined text-[36px]" aria-hidden="true">mic</span>
+      </button>
+      <p id="mic-status" class="font-body text-body-md text-light-on-surface-variant">Tap the mic and say how your day feels.</p>
+    </div>
+
+    <div class="flex flex-col gap-gutter-xs">
+      <label for="speech-text" class="font-label text-label-md text-light-on-surface">Transcript (or type how you feel)</label>
+      <textarea id="speech-text" rows="3" placeholder="e.g., I feel exhausted after a long day, or I am happy and relaxed..."
+                class="w-full rounded-DEFAULT bg-light-surface border border-light-outline-variant px-gutter-md py-gutter-sm text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary"></textarea>
+    </div>
+
+    <button id="analyze-speech-btn" type="button"
+            class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">graphic_eq</span>
+      <span>Analyze speech mood</span>
+    </button>
+  </section>
+
+  <!-- MANUAL PANEL -->
+  <section id="panel-manual" hidden class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+    <h2 class="font-headline text-headline-sm text-light-on-surface">Tap how you feel</h2>
+    <p class="font-body text-body-sm text-light-on-surface-variant">Pick a state to jump straight to matched dishes and nearby hotels.</p>
+    <div class="flex flex-wrap gap-gutter-sm">
+      {% for key, label in [('happy', 'Happy'), ('sad', 'Sad'), ('exhausted', 'Exhausted'), ('relaxed', 'Relaxed'), ('crying', 'Crying'), ('neutral', 'Neutral')] %}
+      <a href="{{ url_for('recommendations', mood=key, source='manual') }}"
+         class="inline-flex items-center px-gutter-lg py-gutter-sm rounded-full bg-light-surface border border-light-outline-variant text-light-on-surface font-label text-label-md hover:bg-light-primary hover:text-light-on-primary hover:border-light-primary transition-colors duration-state-change">
+        {{ label }}
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- RESULT CARD -->
+  <div id="result-card" hidden class="rounded-lg bg-light-secondary-container border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+    <div class="flex items-start gap-gutter-md">
+      <span class="material-symbols-outlined text-[24px] text-light-on-secondary-container shrink-0" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">check_circle</span>
+      <div class="flex flex-col gap-gutter-xs">
+        <h2 id="result-title" class="font-headline text-title-lg text-light-on-secondary-container">Detected mood</h2>
+        <p id="result-subtitle" class="font-body text-body-md text-light-on-secondary-container">We matched meals and nearby hotels for how you feel.</p>
+      </div>
+    </div>
+    <a id="result-link" href="{{ url_for('recommendations') }}"
+       class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+      <span>See recommended food</span>
+      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+    </a>
+  </div>
+
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    const tabs = document.querySelectorAll('.mode-tab');
+    const panels = {
+      face: document.getElementById('panel-face'),
+      speech: document.getElementById('panel-speech'),
+      manual: document.getElementById('panel-manual'),
+    };
+    const resultCard = document.getElementById('result-card');
+    const resultTitle = document.getElementById('result-title');
+    const resultSubtitle = document.getElementById('result-subtitle');
+    const resultLink = document.getElementById('result-link');
+
+    function showResult(label, moodKey, source) {
+      resultTitle.textContent = 'Detected: ' + label;
+      resultSubtitle.textContent = 'Matched via ' + source + ' analysis — ready to explore meals and nearby hotels.';
+      resultLink.href = '{{ url_for("recommendations") }}?mood=' + encodeURIComponent(moodKey) + '&source=' + encodeURIComponent(source);
+      resultCard.hidden = false;
+      resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    tabs.forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        const active = tab.dataset.tab;
+        tabs.forEach(function (t) {
+          const isSel = t.dataset.tab === active;
+          t.setAttribute('aria-selected', String(isSel));
+          t.className = 'mode-tab inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full font-label text-label-md transition-colors duration-state-change ' +
+            (isSel
+              ? 'bg-light-primary text-light-on-primary border border-light-primary'
+              : 'bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low');
+        });
+        Object.keys(panels).forEach(function (k) {
+          panels[k].hidden = k !== active;
+        });
+      });
+    });
+
+    // Face analysis
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    const placeholder = document.getElementById('camera-placeholder');
+    const startBtn = document.getElementById('start-camera');
+    const captureBtn = document.getElementById('capture-btn');
+    const uploadInput = document.getElementById('photo-upload');
+
+    async function sendImageBlob(blob) {
+      const formData = new FormData();
+      formData.append('image', blob, 'mood.jpg');
+      try {
+        const res = await fetch('{{ url_for("detect_mood_camera") }}', { method: 'POST', body: formData });
+        const data = await res.json();
+        if (data.success) {
+          const conf = data.confidence ? ' (' + data.confidence + '% confidence)' : '';
+          resultTitle.textContent = 'Detected: ' + (data.label || data.mood) + conf;
+          resultSubtitle.textContent = data.reason || 'Analyzed from your facial expression — matched meals and nearby hotels are ready.';
+          resultLink.href = '{{ url_for("recommendations") }}?mood=' + encodeURIComponent(data.mood) + '&source=face';
+          resultLink.querySelector('span').textContent = 'See recommended food';
+          resultCard.hidden = false;
+          resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        } else {
+          resultTitle.textContent = 'Face not detected';
+          resultSubtitle.textContent = data.error || 'Please center your face in good lighting and try again.';
+          resultLink.href = '{{ url_for("detect_mood") }}';
+          resultLink.querySelector('span').textContent = 'Try again';
+          resultCard.hidden = false;
+          resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      } catch (e) {
+        resultTitle.textContent = 'Analysis failed';
+        resultSubtitle.textContent = 'Could not reach the face analyzer. Please try again.';
+        resultLink.href = '{{ url_for("detect_mood") }}';
+        resultLink.querySelector('span').textContent = 'Try again';
+        resultCard.hidden = false;
+      }
+    }
+
+    startBtn.addEventListener('click', async function () {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        video.srcObject = stream;
+        video.classList.remove('hidden');
+        placeholder.classList.add('hidden');
+        startBtn.hidden = true;
+        captureBtn.hidden = false;
+      } catch (e) {
+        placeholder.innerHTML = '<span class="material-symbols-outlined text-[40px] text-light-secondary">videocam_off</span><p class="font-body text-body-md">Camera unavailable. Upload a photo or switch to Speech / Manual.</p>';
+      }
+    });
+
+    captureBtn.addEventListener('click', function () {
+      canvas.width = video.videoWidth || 320;
+      canvas.height = video.videoHeight || 240;
+      canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+      canvas.toBlob(sendImageBlob, 'image/jpeg');
+    });
+
+    uploadInput.addEventListener('change', function () {
+      if (uploadInput.files && uploadInput.files[0]) {
+        sendImageBlob(uploadInput.files[0]);
+      }
+    });
+
+    // Speech analysis
+    const micBtn = document.getElementById('mic-btn');
+    const micStatus = document.getElementById('mic-status');
+    const speechText = document.getElementById('speech-text');
+    const analyzeSpeechBtn = document.getElementById('analyze-speech-btn');
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    micBtn.addEventListener('click', function () {
+      if (!SpeechRecognition) {
+        micStatus.textContent = 'Browser speech recognition unavailable — type how you feel below.';
+        return;
+      }
+      const recognition = new SpeechRecognition();
+      recognition.lang = 'en-US';
+      recognition.interimResults = false;
+      micStatus.textContent = 'Listening… speak naturally.';
+      recognition.onresult = function (event) {
+        const transcript = event.results[0][0].transcript;
+        speechText.value = transcript;
+        micStatus.textContent = 'Captured! Tap "Analyze speech mood".';
+      };
+      recognition.onerror = function () {
+        micStatus.textContent = 'Could not hear audio — try again or type below.';
+      };
+      recognition.start();
+    });
+
+    analyzeSpeechBtn.addEventListener('click', async function () {
+      const transcript = speechText.value.trim();
+      try {
+        const res = await fetch('{{ url_for("detect_mood_voice") }}', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ transcript: transcript })
+        });
+        const data = await res.json();
+        if (data.success) {
+          const conf = data.confidence ? ' (' + data.confidence + '% confidence)' : '';
+          resultTitle.textContent = 'Detected: ' + (data.label || data.mood) + conf;
+          resultSubtitle.textContent = data.reason || 'Matched via speech analysis — ready to explore meals and nearby hotels.';
+          resultLink.href = '{{ url_for("recommendations") }}?mood=' + encodeURIComponent(data.mood) + '&source=speech';
+          resultLink.querySelector('span').textContent = 'See recommended food';
+          resultCard.hidden = false;
+          resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      } catch (e) {
+        showResult('Sad', 'sad', 'speech');
+      }
+    });
+  })();
+</script>
+{% endblock %}

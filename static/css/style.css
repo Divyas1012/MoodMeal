@@ -1,0 +1,58 @@
+/* Additional custom styles for MoodMeal AI */
+
+.luxury-gradient {
+    background: linear-gradient(135deg, #1A1A1A 0%, #0D0D0D 100%);
+}
+
+.gold-gradient {
+    background: linear-gradient(135deg, #D4AF37 0%, #B8860B 100%);
+}
+
+.text-glow {
+    text-shadow: 0 0 10px rgba(212, 175, 55, 0.5);
+}
+
+/* Smooth transitions */
+* {
+    transition: all 0.3s ease;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #1A1A1A;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #D4AF37;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #B8860B;
+}
+
+/* Loading animations */
+@keyframes pulse-gold {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+}
+
+.pulse-gold {
+    animation: pulse-gold 2s infinite;
+}
+
+/* Form styling enhancements */
+input, select, textarea {
+    background: #1A1A1A !important;
+    border: 1px solid #D4AF37 !important;
+    color: white !important;
+}
+
+input:focus, select:focus, textarea:focus {
+    border-color: #B8860B !important;
+    box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.1) !important;
+}

@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+
+{% block title %}MoodMeal — Eat What Fits Your Mood{% endblock %}
+
+{% block header %}
+<header class="sticky top-0 z-30 w-full bg-light-surface/90 backdrop-blur border-b border-light-outline-variant/60">
+  <div class="max-w-6xl mx-auto w-full px-page-margin sm:px-8 h-16 flex items-center justify-between">
+    <a href="{{ url_for('landing') }}" class="flex items-center gap-gutter-sm rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
+      <img src="{{ url_for('static', filename='image/logo_transparent.png') }}" alt="MoodMeal logo" class="h-11 w-auto object-contain">
+      <span class="font-headline text-headline-sm text-light-on-surface">MoodMeal</span>
+    </a>
+
+    <a href="{{ url_for('login') }}"
+       class="inline-flex items-center justify-center gap-gutter-xs px-gutter-xl h-10 rounded-full bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container transition-colors duration-state-change shadow-sm">
+      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">login</span>
+      <span>Log in</span>
+    </a>
+  </div>
+</header>
+{% endblock %}
+
+{% block bottom_nav %}{% endblock %}
+
+{% block content %}
+<main class="flex-1 w-full overflow-hidden">
+
+  <!-- Hero Section -->
+  <section class="relative w-full max-w-6xl mx-auto px-page-margin sm:px-8 pt-10 pb-14 sm:pt-16 sm:pb-20">
+    <!-- Subtle Ambient Glows -->
+    <div aria-hidden="true" class="anim-glow pointer-events-none absolute -top-10 -left-16 w-72 h-72 rounded-full bg-light-secondary-container/70 blur-3xl"></div>
+    <div aria-hidden="true" class="anim-glow pointer-events-none absolute top-24 -right-10 w-80 h-80 rounded-full bg-light-primary-container/15 blur-3xl"></div>
+
+    <div class="relative grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+      <!-- Left Copy -->
+      <div class="lg:col-span-6 flex flex-col gap-gutter-lg">
+        <span class="anim-fade-up inline-flex self-start items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">auto_awesome</span>
+          <span>Mood-powered food discovery</span>
+        </span>
+
+        <h1 class="anim-fade-up anim-delay-1 font-display text-display-lg-mobile sm:text-[52px] sm:leading-[58px] tracking-tight text-light-on-surface text-balance">
+          Eat what fits your mood right now.
+        </h1>
+
+        <p class="anim-fade-up anim-delay-2 font-body text-body-md sm:text-body-lg text-light-on-surface-variant text-pretty max-w-xl">
+          Skip endless menus. MoodMeal senses how you feel through your face, voice, or a quick tap, matches comforting meals from nearby hotels, and tracks every order to your door.
+        </p>
+
+        <div class="anim-fade-up anim-delay-3 flex flex-col sm:flex-row sm:items-center gap-gutter-md pt-gutter-xs">
+          <a href="{{ url_for('login') }}"
+             class="inline-flex items-center justify-center gap-gutter-sm px-8 py-4 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-all duration-state-change shadow-md hover:shadow-lg">
+            <span>Log in to get started</span>
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
+
+        <!-- Subtle Feature Highlights -->
+        <div class="anim-fade-up anim-delay-4 flex flex-wrap items-center gap-x-6 gap-y-2 pt-gutter-sm text-light-on-surface-variant font-body text-body-sm">
+          <span class="inline-flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">face</span>
+            Face &amp; speech check-in
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">storefront</span>
+            Nearby hotels
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">local_shipping</span>
+            Live order tracking
+          </span>
+        </div>
+      </div>
+
+      <!-- Right Floating Food Collage -->
+      <div class="lg:col-span-6 relative">
+        <div class="grid grid-cols-2 gap-4 sm:gap-5">
+          <!-- Tall Feature Card -->
+          <div class="anim-float col-span-1 row-span-2 rounded-xl overflow-hidden bg-light-surface-container-lowest border border-light-outline-variant shadow-sm card-lift flex flex-col">
+            <div class="overflow-hidden flex-1">
+              <img src="/static/image/food/picy_ramen.jpg" alt="Miso and ginger ramen bowl" class="w-full h-full min-h-[220px] sm:min-h-[300px] object-cover">
+            </div>
+            <div class="p-gutter-md flex flex-col gap-gutter-xs">
+              <span class="inline-flex self-start px-gutter-sm py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">Steady warmth</span>
+              <span class="font-headline text-title-md text-light-on-surface">Miso &amp; Ginger Ramen</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant">For overwhelmed evenings</span>
+            </div>
+          </div>
+
+          <!-- Top Right Card -->
+          <div class="anim-float-alt rounded-xl overflow-hidden bg-light-surface-container-lowest border border-light-outline-variant shadow-sm card-lift">
+            <div class="overflow-hidden">
+              <img src="/static/image/food/healthy_bowl.jpg" alt="Golden turmeric rice bowl" class="w-full h-32 sm:h-40 object-cover">
+            </div>
+            <div class="p-gutter-md flex flex-col gap-gutter-xs">
+              <span class="font-headline text-title-md text-light-on-surface">Golden Turmeric Bowl</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant">Need focus</span>
+            </div>
+          </div>
+
+          <!-- Bottom Right Card -->
+          <div class="anim-float rounded-xl overflow-hidden bg-light-surface-container-lowest border border-light-outline-variant shadow-sm card-lift">
+            <div class="overflow-hidden">
+              <img src="/static/image/food/mac_cheese.jpeg" alt="Warm comfort bowl" class="w-full h-32 sm:h-40 object-cover">
+            </div>
+            <div class="p-gutter-md flex flex-col gap-gutter-xs">
+              <span class="font-headline text-title-md text-light-on-surface">Creamy Mac &amp; Cheese</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant">Cozy &amp; calm</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Appetizing Mood-to-Meal Showcase -->
+  <section class="w-full bg-light-surface-container-low border-y border-light-outline-variant/60 py-14 sm:py-16">
+    <div class="max-w-6xl mx-auto px-page-margin sm:px-8 flex flex-col gap-gutter-xl">
+      <div class="flex flex-col gap-gutter-xs max-w-2xl">
+        <span class="font-label text-label-md text-light-secondary uppercase tracking-wider">Curated matches</span>
+        <h2 class="font-headline text-headline-md sm:text-headline-lg text-light-on-surface">Every mood has a meal that fits</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant">From energizing bowls to warm comfort classics, MoodMeal pairs your emotional state with real dishes nearby.</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg">
+        {% set showcase = [
+          {'img': '/static/image/food/healthy_bowl.jpg', 'mood': 'Need focus', 'title': 'Fresh Buddha Bowl', 'desc': 'Quinoa, avocado & crisp greens for steady clarity.'},
+          {'img': '/static/image/food/tropical_smoothie.jpg', 'mood': 'Low energy', 'title': 'Tropical Smoothie', 'desc': 'Mango & pineapple blend for a gentle, bright lift.'},
+          {'img': '/static/image/food/picy_ramen.jpg', 'mood': 'Restless', 'title': 'Spicy Ramen', 'desc': 'Warm chili-miso broth to channel energy smoothly.'},
+          {'img': '/static/image/food/chocolate_cake.jpeg', 'mood': 'Cozy & calm', 'title': 'Chocolate Lava Cake', 'desc': 'Rich warm treat for slow, comforting evenings.'}
+        ] %}
+        {% for item in showcase %}
+        <div class="rounded-xl overflow-hidden bg-light-surface-container-lowest border border-light-outline-variant card-lift flex flex-col">
+          <div class="overflow-hidden">
+            <img src="{{ item.img }}" alt="{{ item.title }}" class="w-full h-44 object-cover bg-light-surface-container">
+          </div>
+          <div class="p-gutter-lg flex flex-col gap-gutter-xs">
+            <span class="inline-flex self-start px-gutter-sm py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">{{ item.mood }}</span>
+            <h3 class="font-headline text-title-lg text-light-on-surface">{{ item.title }}</h3>
+            <p class="font-body text-body-sm text-light-on-surface-variant">{{ item.desc }}</p>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- How to Use This System -->
+  <section id="how-to-use" class="max-w-6xl mx-auto px-page-margin sm:px-8 py-14 sm:py-20 flex flex-col gap-gutter-xl">
+    <div class="flex flex-col gap-gutter-xs max-w-2xl">
+      <span class="font-label text-label-md text-light-primary uppercase tracking-wider">Simple guide</span>
+      <h2 class="font-headline text-headline-md sm:text-headline-lg text-light-on-surface">How to use this system</h2>
+      <p class="font-body text-body-md text-light-on-surface-variant">Four calm steps from checking in with yourself to enjoying dinner at your door.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter-lg">
+      <div class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-gutter-xl card-lift flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <span class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-light-primary text-light-on-primary">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">login</span>
+          </span>
+          <span class="font-mono text-mono-sm text-light-on-surface-variant">01</span>
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <h3 class="font-headline text-title-lg text-light-on-surface">Log in to MoodMeal</h3>
+          <p class="font-body text-body-sm text-light-on-surface-variant">Sign in with your account to save mood check-ins, dietary preferences, and order history.</p>
+        </div>
+      </div>
+
+      <div class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-gutter-xl card-lift flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <span class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-light-secondary-container text-light-on-secondary-container">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">mood</span>
+          </span>
+          <span class="font-mono text-mono-sm text-light-on-surface-variant">02</span>
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <h3 class="font-headline text-title-lg text-light-on-surface">Analyze your mood</h3>
+          <p class="font-body text-body-sm text-light-on-surface-variant">Scan your face with the camera, speak how you feel, or tap a mood chip manually.</p>
+        </div>
+      </div>
+
+      <div class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-gutter-xl card-lift flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <span class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-light-secondary-container text-light-on-secondary-container">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">storefront</span>
+          </span>
+          <span class="font-mono text-mono-sm text-light-on-surface-variant">03</span>
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <h3 class="font-headline text-title-lg text-light-on-surface">Pick dish &amp; nearby hotel</h3>
+          <p class="font-body text-body-sm text-light-on-surface-variant">Browse mood-matched meals, compare nearby hotels by ETA, distance, and ratings, and choose one.</p>
+        </div>
+      </div>
+
+      <div class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-gutter-xl card-lift flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <span class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-success text-on-success">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">local_shipping</span>
+          </span>
+          <span class="font-mono text-mono-sm text-light-on-surface-variant">04</span>
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <h3 class="font-headline text-title-lg text-light-on-surface">Order &amp; track live</h3>
+          <p class="font-body text-body-sm text-light-on-surface-variant">Place your order and follow every step—from kitchen prep to courier delivery—until received.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Final Calm CTA -->
+  <section class="max-w-6xl mx-auto px-page-margin sm:px-8 pb-16">
+    <div class="rounded-xl bg-light-primary text-light-on-primary p-8 sm:p-12 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-gutter-lg shadow-sm">
+      <div class="flex flex-col gap-gutter-xs max-w-xl">
+        <h2 class="font-headline text-headline-md sm:text-headline-lg">Ready to find a meal that matches today?</h2>
+        <p class="font-body text-body-md text-light-on-primary-container">Log in and get your first personalized mood recommendation in seconds.</p>
+      </div>
+      <a href="{{ url_for('login') }}"
+         class="inline-flex items-center justify-center gap-gutter-sm px-8 py-4 rounded-full bg-light-surface-container-lowest text-light-primary font-label text-label-lg hover:bg-light-secondary-container hover:text-light-on-secondary-container transition-colors duration-state-change shrink-0">
+        <span>Log in</span>
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_forward</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- Minimal Footer -->
+  <footer class="border-t border-light-outline-variant/60 py-6">
+    <div class="max-w-6xl mx-auto px-page-margin sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-gutter-sm font-body text-body-sm text-light-on-surface-variant">
+      <div class="flex items-center gap-gutter-sm">
+        <img src="{{ url_for('static', filename='image/logo_transparent.png') }}" alt="MoodMeal" class="h-8 w-auto object-contain">
+        <span>MoodMeal · Track Your Mood, Find Your Meal</span>
+      </div>
+      <span>Face · Speech · Manual Check-In</span>
+    </div>
+  </footer>
+
+</main>
+{% endblock %}
