@@ -55,4 +55,4 @@ The application is organized into separate modules for mood detection, recommend
 ## Contributors
 
 - **Divya S.** – [GitHub](https://github.com/Divyas1012)
-- **Vijay V** – [GitHub Profile](COLLABORATOR_GITHUB_URL)
+- **Vijay V** – [GitHub Profile](https://github.com/vijay0103v-jpg)
