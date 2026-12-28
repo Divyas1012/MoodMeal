@@ -1,0 +1,16 @@
+venv/
+.venv/
+.git/
+.gitignore
+.env
+.env.*
+instance/
+*.db
+__pycache__/
+*.py[cod]
+.vscode/
+stitch_design/
+public/
+README.md
+.DS_Store
+Thumbs.db

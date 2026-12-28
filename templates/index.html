@@ -20,7 +20,7 @@
     <form action="{{ url_for('search_food') }}" method="GET" class="flex flex-col sm:flex-row gap-gutter-sm max-w-2xl">
       <div class="relative flex-1">
         <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
-        <input type="search" name="q" placeholder="Search for food (ramen, bowl, mac &amp; cheese, smoothie)..."
+        <input type="search" name="q" placeholder="Search for food (pani puri, masala dosa, biryani, curd rice)..."
                class="w-full rounded-full bg-light-surface-container-lowest border border-light-outline-variant pl-11 pr-4 py-3 text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary">
       </div>
       <button type="submit"
@@ -72,41 +72,43 @@
 
     <div id="meal-cards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg">
       {% for meal in meals %}
-      <a href="{{ url_for('restaurants', food=meal.name, mood=selected_mood) }}"
-         class="card-lift w-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
-        <header class="flex items-start justify-between gap-gutter-md">
-          <div class="flex flex-col gap-gutter-xs">
-            <h3 class="font-headline text-title-lg text-light-on-surface">{{ meal.name }}</h3>
-            <p class="font-body text-body-sm text-light-on-surface-variant tabular-nums">{{ meal.restaurant }} · {{ meal.distance }} · {{ meal.eta }}</p>
+      <article class="card-lift w-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+        <a href="{{ url_for('restaurants', food=meal.name, mood=selected_mood) }}" class="flex flex-col gap-gutter-md flex-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary rounded-md">
+          <header class="flex items-start justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <h3 class="font-headline text-title-lg text-light-on-surface">{{ meal.name }}</h3>
+              <p class="font-body text-body-sm text-light-on-surface-variant tabular-nums">{{ meal.restaurant }} · {{ meal.distance }} · {{ meal.eta }}</p>
+            </div>
+            <span class="font-label text-label-lg text-light-primary tabular-nums shrink-0">₹{{ meal.price|int }}</span>
+          </header>
+          <div class="overflow-hidden rounded-md bg-light-surface-container">
+            <img src="{{ meal.image }}" alt="{{ meal.alt }}" class="w-full h-44 object-cover">
           </div>
-          <span class="font-label text-label-lg text-light-primary tabular-nums">₹{{ meal.price|int }}</span>
-        </header>
-        <div class="overflow-hidden rounded-md bg-light-surface-container">
-          <img src="{{ meal.image }}" alt="{{ meal.alt }}" class="w-full h-44 object-cover">
-        </div>
-        <div class="flex flex-col gap-gutter-sm">
-          <p class="font-body text-body-md text-light-on-surface-variant text-pretty">
-            {{ meal.description }}
-          </p>
-          {% if meal.why_good %}
-          <div class="rounded-md bg-light-surface-container-low border border-light-outline-variant/60 p-gutter-sm flex items-start gap-gutter-xs">
-            <span class="material-symbols-outlined text-[16px] text-light-primary shrink-0 mt-0.5" aria-hidden="true">psychology</span>
-            <p class="font-body text-body-sm text-light-on-surface-variant">
-              <strong class="font-label text-label-sm text-light-on-surface">Why it helps:</strong> {{ meal.why_good }}
+          <div class="flex flex-col gap-gutter-sm flex-1">
+            <p class="font-body text-body-md text-light-on-surface-variant text-pretty">
+              {{ meal.description }}
             </p>
+            {% if meal.why_good %}
+            <div class="rounded-md bg-light-surface-container-low border border-light-outline-variant/60 p-gutter-sm flex items-start gap-gutter-xs">
+              <span class="material-symbols-outlined text-[16px] text-light-primary shrink-0 mt-0.5" aria-hidden="true">psychology</span>
+              <p class="font-body text-body-sm text-light-on-surface-variant">
+                <strong class="font-label text-label-sm text-light-on-surface">Why it helps:</strong> {{ meal.why_good }}
+              </p>
+            </div>
+            {% endif %}
           </div>
-          {% endif %}
-          <div class="flex items-center justify-between gap-gutter-sm">
-            <span class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">
-              {{ meal.tag }}
-            </span>
-            <span class="inline-flex items-center gap-gutter-xs font-label text-label-md text-light-primary">
-              {{ meal.kitchens_count }} kitchens nearby
-              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
-            </span>
-          </div>
+        </a>
+        <div class="flex items-center justify-between gap-gutter-sm pt-1 border-t border-light-outline-variant/50">
+          <span class="inline-flex items-center px-gutter-md py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">
+            {{ meal.tag }}
+          </span>
+          <button type="button" data-food="{{ meal.name }}" data-kitchen="{{ meal.restaurant }}"
+                  class="js-add-to-cart inline-flex items-center gap-1 px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary font-label text-label-sm hover:bg-light-primary-container transition-colors cursor-pointer shrink-0">
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">add_shopping_cart</span>
+            <span>Add to cart</span>
+          </button>
         </div>
-      </a>
+      </article>
       {% endfor %}
     </div>
 
@@ -150,34 +152,36 @@
       cardsEl.innerHTML = meals.map(function (meal) {
         const href = restaurantsUrlBase + '?food=' + encodeURIComponent(meal.name) + '&mood=' + encodeURIComponent(moodKey);
         return `
-          <a href="${href}"
-             class="card-lift w-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
-            <header class="flex items-start justify-between gap-gutter-md">
-              <div class="flex flex-col gap-gutter-xs">
-                <h3 class="font-headline text-title-lg text-light-on-surface">${escapeHtml(meal.name)}</h3>
-                <p class="font-body text-body-sm text-light-on-surface-variant tabular-nums">${escapeHtml(meal.restaurant)} · ${escapeHtml(meal.distance)} · ${escapeHtml(meal.eta)}</p>
+          <article class="card-lift w-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+            <a href="${href}" class="flex flex-col gap-gutter-md flex-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary rounded-md">
+              <header class="flex items-start justify-between gap-gutter-md">
+                <div class="flex flex-col gap-gutter-xs">
+                  <h3 class="font-headline text-title-lg text-light-on-surface">${escapeHtml(meal.name)}</h3>
+                  <p class="font-body text-body-sm text-light-on-surface-variant tabular-nums">${escapeHtml(meal.restaurant)} · ${escapeHtml(meal.distance)} · ${escapeHtml(meal.eta)}</p>
+                </div>
+                <span class="font-label text-label-lg text-light-primary tabular-nums shrink-0">₹${Math.round(Number(meal.price))}</span>
+              </header>
+              <div class="overflow-hidden rounded-md bg-light-surface-container">
+                <img src="${escapeHtml(meal.image)}" alt="${escapeHtml(meal.alt)}" class="w-full h-44 object-cover">
               </div>
-              <span class="font-label text-label-lg text-light-primary tabular-nums">₹${Math.round(Number(meal.price))}</span>
-            </header>
-            <div class="overflow-hidden rounded-md bg-light-surface-container">
-              <img src="${escapeHtml(meal.image)}" alt="${escapeHtml(meal.alt)}" class="w-full h-44 object-cover">
-            </div>
-            <div class="flex flex-col gap-gutter-sm">
-              <p class="font-body text-body-md text-light-on-surface-variant text-pretty">
-                ${escapeHtml(meal.description)}
-              </p>
-              ${meal.why_good ? `<div class="rounded-md bg-light-surface-container-low border border-light-outline-variant/60 p-gutter-sm flex items-start gap-gutter-xs"><span class="material-symbols-outlined text-[16px] text-light-primary shrink-0 mt-0.5" aria-hidden="true">psychology</span><p class="font-body text-body-sm text-light-on-surface-variant"><strong class="font-label text-label-sm text-light-on-surface">Why it helps:</strong> ${escapeHtml(meal.why_good)}</p></div>` : ''}
-              <div class="flex items-center justify-between gap-gutter-sm">
-                <span class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">
-                  ${escapeHtml(meal.tag)}
-                </span>
-                <span class="inline-flex items-center gap-gutter-xs font-label text-label-md text-light-primary">
-                  ${meal.kitchens_count} kitchens nearby
-                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
-                </span>
+              <div class="flex flex-col gap-gutter-sm flex-1">
+                <p class="font-body text-body-md text-light-on-surface-variant text-pretty">
+                  ${escapeHtml(meal.description)}
+                </p>
+                ${meal.why_good ? `<div class="rounded-md bg-light-surface-container-low border border-light-outline-variant/60 p-gutter-sm flex items-start gap-gutter-xs"><span class="material-symbols-outlined text-[16px] text-light-primary shrink-0 mt-0.5" aria-hidden="true">psychology</span><p class="font-body text-body-sm text-light-on-surface-variant"><strong class="font-label text-label-sm text-light-on-surface">Why it helps:</strong> ${escapeHtml(meal.why_good)}</p></div>` : ''}
               </div>
+            </a>
+            <div class="flex items-center justify-between gap-gutter-sm pt-1 border-t border-light-outline-variant/50">
+              <span class="inline-flex items-center px-gutter-md py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">
+                ${escapeHtml(meal.tag)}
+              </span>
+              <button type="button" data-food="${escapeHtml(meal.name)}" data-kitchen="${escapeHtml(meal.restaurant)}"
+                      class="js-add-to-cart inline-flex items-center gap-1 px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary font-label text-label-sm hover:bg-light-primary-container transition-colors cursor-pointer shrink-0">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">add_shopping_cart</span>
+                <span>Add to cart</span>
+              </button>
             </div>
-          </a>`;
+          </article>`;
       }).join('');
     }
 

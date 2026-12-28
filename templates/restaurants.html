@@ -66,7 +66,7 @@
           {{ meal.description }}
         </p>
       </div>
-      <span class="font-headline text-headline-sm text-light-primary tabular-nums">From ₹{{ kitchens[0].price|int }}</span>
+      <span class="font-headline text-headline-sm text-light-primary tabular-nums">₹{{ meal.price|int }}</span>
     </article>
   </section>
 
@@ -131,10 +131,16 @@
         </div>
 
         <footer class="pt-gutter-xs flex flex-col gap-gutter-sm">
-          <a href="{{ url_for('checkout', food=meal.name, kitchen=kitchen.name, mood=mood) }}"
+          <a href="{{ url_for('cart_page', add=meal.name, kitchen=kitchen.name, mood=mood) }}"
              class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full font-label text-label-lg transition-colors duration-state-change {% if kitchen.primary %}bg-light-primary text-light-on-primary hover:bg-light-primary-container{% else %}bg-light-surface-container-lowest text-light-primary border border-light-outline-variant hover:bg-light-surface-container-low{% endif %}">
-            <span>Order from hotel</span>
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add_shopping_cart</span>
+            <span>Add to cart</span>
           </a>
+          <button type="button" data-food="{{ meal.name }}" data-kitchen="{{ kitchen.name }}"
+                  class="js-add-to-cart w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-md hover:bg-light-surface-container transition-colors cursor-pointer">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+            <span>Add &amp; keep browsing</span>
+          </button>
           <a href="tel:{{ kitchen.phone | replace(' ', '') }}"
              class="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-light-secondary-container/70 text-light-on-secondary-container font-label text-label-md hover:bg-light-secondary-container transition-colors duration-state-change">
             <span class="material-symbols-outlined text-[16px]" aria-hidden="true">call</span>
@@ -156,7 +162,7 @@
     const kitchens = {{ kitchens | tojson }};
     const mealName = {{ meal.name | tojson }};
     const mood = {{ mood | tojson }};
-    const checkoutBase = {{ url_for('checkout') | tojson }};
+    const cartBase = {{ url_for('cart_page') | tojson }};
 
     // Initialize Leaflet Map
     const mapSection = document.getElementById('map-section');
@@ -182,7 +188,7 @@
     const bounds = [[centerLat, centerLng]];
     kitchens.forEach(function (k) {
       bounds.push([k.lat, k.lng]);
-      const orderUrl = checkoutBase + '?food=' + encodeURIComponent(mealName) + '&kitchen=' + encodeURIComponent(k.name) + '&mood=' + encodeURIComponent(mood);
+      const orderUrl = cartBase + '?add=' + encodeURIComponent(mealName) + '&kitchen=' + encodeURIComponent(k.name) + '&mood=' + encodeURIComponent(mood);
       const tel = k.phone.replace(/\s+/g, '');
       const popupHtml = `
         <div style="min-width:180px;font-family:Inter,sans-serif;">
@@ -190,7 +196,7 @@
           <span style="color:#434750;font-size:12px;">${k.distance} · ${k.rating} ★ · ₹${Math.round(k.price)}</span><br>
           <span style="color:#434750;font-size:11px;">${k.address}</span><br>
           <div style="margin-top:6px;display:flex;gap:8px;">
-            <a href="${orderUrl}" style="color:#063374;font-weight:600;">Order</a>
+            <a href="${orderUrl}" style="color:#063374;font-weight:600;">Add to cart</a>
             <a href="tel:${tel}" style="color:#9A442D;font-weight:600;">Call</a>
           </div>
         </div>`;

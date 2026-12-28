@@ -4,7 +4,7 @@ from flask_sqlalchemy import SQLAlchemy
 from flask_login import LoginManager, UserMixin, login_user, login_required, logout_user, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
 from recommender import FoodRecommender
-from dishes_data import get_all_dishes
+from dishes_data import get_all_dishes, MOOD_DISH_ORDER
 import os
 import json
 from datetime import datetime
@@ -33,8 +33,12 @@ except ImportError as e:
     face_detector = DummyFaceDetector()
 
 app = Flask(__name__)
-app.config['SECRET_KEY'] = 'your-secret-key-here-change-in-production'
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///moodmeal.db'
+app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY') or 'moodmeal-dev-secret-change-in-production'
+_env_db = (os.environ.get('DATABASE_URL') or '').strip()
+if _env_db and not _env_db.startswith('sqlite:///database/'):
+    app.config['SQLALCHEMY_DATABASE_URI'] = _env_db
+else:
+    app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///moodmeal.db'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 db = SQLAlchemy(app)
@@ -266,17 +270,28 @@ def normalize_mood(mood):
     return 'neutral'
 
 def get_meals_for_mood(mood_key):
+    ordered_names = MOOD_DISH_ORDER.get(mood_key, [])
+    by_name = {m['name']: m for m in MEAL_CATALOG}
+    if ordered_names:
+        matches = [by_name[n] for n in ordered_names if n in by_name]
+        if matches:
+            return matches
     matches = [m for m in MEAL_CATALOG if mood_key in m['moods']]
-    if not matches:
-        matches = MEAL_CATALOG[:9]
-    return matches[:12]
+    return matches if matches else MEAL_CATALOG[:15]
 
 def get_meal_by_name(name):
     if name:
-        name_low = name.lower().strip()
-        for meal in MEAL_CATALOG:
-            if meal['name'].lower() == name_low or meal['slug'] == name_low:
-                return meal
+        raw = name.strip()
+        # Handle cart summary strings like "2× Pani Puri, 1× Masala Dosa"
+        primary = raw.split(',')[0].strip()
+        if '× ' in primary:
+            primary = primary.split('× ', 1)[1].strip()
+        elif 'x ' in primary and primary.split('x ', 1)[0].isdigit():
+            primary = primary.split('x ', 1)[1].strip()
+        for candidate in (raw.lower(), primary.lower()):
+            for meal in MEAL_CATALOG:
+                if meal['name'].lower() == candidate or meal['slug'] == candidate:
+                    return meal
     return MEAL_CATALOG[0]
 
 def get_kitchen_by_name(name):
@@ -363,10 +378,139 @@ def save_guest_order(order_dict):
     session['guest_orders'] = orders
     session.modified = True
 
+# --- Persistent Session Cart Helpers ---
+DELIVERY_FEE = 39
+
+def get_cart_items():
+    raw = session.get('cart', [])
+    if not isinstance(raw, list):
+        return []
+    cleaned = []
+    by_name = {m['name'].lower(): m for m in MEAL_CATALOG}
+    for entry in raw:
+        if not isinstance(entry, dict):
+            continue
+        name = str(entry.get('name', '')).strip()
+        if not name:
+            continue
+        try:
+            qty = max(1, min(20, int(entry.get('qty', 1))))
+        except (TypeError, ValueError):
+            qty = 1
+        meal = by_name.get(name.lower())
+        cleaned.append({
+            'name': meal['name'] if meal else name,
+            'price': int(meal['price'] if meal else entry.get('price', 140)),
+            'image': meal['image'] if meal else entry.get('image', '/static/image/food/healthy_bowl.jpg'),
+            'alt': meal['name'] if meal else name,
+            'tag': meal['tag'] if meal else entry.get('tag', ''),
+            'short_desc': meal['short_desc'] if meal else entry.get('short_desc', ''),
+            'kitchen': str(entry.get('kitchen') or (meal['restaurant'] if meal else KITCHENS_CATALOG[0]['name'])),
+            'qty': qty,
+        })
+    return cleaned
+
+def save_cart_items(items):
+    session['cart'] = [
+        {
+            'name': it['name'],
+            'price': int(it['price']),
+            'kitchen': it.get('kitchen', KITCHENS_CATALOG[0]['name']),
+            'qty': max(1, min(20, int(it['qty']))),
+        }
+        for it in items
+        if int(it.get('qty', 0)) > 0
+    ]
+    session.modified = True
+
+def build_cart_summary(items=None):
+    if items is None:
+        items = get_cart_items()
+    total_qty = sum(it['qty'] for it in items)
+    subtotal = sum(int(it['price']) * int(it['qty']) for it in items)
+    delivery_fee = DELIVERY_FEE if items else 0
+    tax = round(subtotal * 0.05) if items else 0
+    total = int(subtotal + delivery_fee + tax)
+    return {
+        'items': items,
+        'total_qty': total_qty,
+        'subtotal': subtotal,
+        'delivery_fee': delivery_fee,
+        'tax': tax,
+        'total': total,
+    }
+
+def add_to_session_cart(food_name, qty=1, kitchen_name=None, increment_if_exists=True):
+    meal = get_meal_by_name(food_name)
+    items = get_cart_items()
+    kitchen = kitchen_name or session.get('cart_kitchen') or meal['restaurant']
+    if kitchen_name:
+        session['cart_kitchen'] = kitchen_name
+    try:
+        add_qty = max(1, min(20, int(qty)))
+    except (TypeError, ValueError):
+        add_qty = 1
+    found = False
+    for it in items:
+        if it['name'].lower() == meal['name'].lower():
+            if increment_if_exists:
+                it['qty'] = min(20, it['qty'] + add_qty)
+            if kitchen_name:
+                it['kitchen'] = kitchen_name
+            found = True
+            break
+    if not found:
+        items.append({
+            'name': meal['name'],
+            'price': int(meal['price']),
+            'image': meal['image'],
+            'alt': meal['name'],
+            'tag': meal['tag'],
+            'short_desc': meal['short_desc'],
+            'kitchen': kitchen,
+            'qty': add_qty,
+        })
+    save_cart_items(items)
+    return build_cart_summary(items)
+
+def get_available_meals_payload():
+    return [
+        {
+            'name': m['name'],
+            'price': int(m['price']),
+            'image': m['image'],
+            'tag': m['tag'],
+            'short_desc': m['short_desc'],
+            'moods': m['moods'],
+        }
+        for m in MEAL_CATALOG
+    ]
+
+@app.context_processor
+def inject_cart_globals():
+    try:
+        items = session.get('cart', []) if session else []
+        count = sum(max(0, int(it.get('qty', 0))) for it in items if isinstance(it, dict))
+    except Exception:
+        count = 0
+    return {'cart_count': count}
+
 # --- Routes ---
 @app.route('/')
 def landing():
-    return render_template('landing.html', featured_meals=MEAL_CATALOG[:3])
+    by_name = {m['name']: m for m in MEAL_CATALOG}
+    featured = [
+        by_name.get('Masala Dosa') or MEAL_CATALOG[0],
+        by_name.get('Pani Puri') or MEAL_CATALOG[1],
+        by_name.get('Gulab Jamun') or MEAL_CATALOG[2],
+    ]
+    showcase = [
+        {'meal': by_name.get('Chicken Biryani') or MEAL_CATALOG[0], 'mood': 'Happy'},
+        {'meal': by_name.get('Hot Chocolate') or MEAL_CATALOG[1], 'mood': 'Sad'},
+        {'meal': by_name.get('Idli with Sambar') or MEAL_CATALOG[2], 'mood': 'Exhausted'},
+        {'meal': by_name.get('Curd Rice') or MEAL_CATALOG[3], 'mood': 'Relaxed'},
+    ]
+    return render_template('landing.html', featured_meals=featured, showcase_meals=showcase)
 
 @app.route('/home')
 @login_required
@@ -599,7 +743,7 @@ def recommendations():
 @app.route('/restaurants')
 @login_required
 def restaurants():
-    food_name = request.args.get('food', 'Miso & Ginger Ramen')
+    food_name = request.args.get('food', 'Masala Dosa')
     mood = normalize_mood(request.args.get('mood', 'happy'))
     user_lat = request.args.get('lat')
     user_lng = request.args.get('lng')
@@ -617,20 +761,116 @@ def restaurants():
         center_lng=center_lng,
     )
 
+@app.route('/cart')
+@login_required
+def cart_page():
+    # Optional quick-add from links like /cart?add=Pani+Puri&kitchen=...&mood=happy
+    add_food = request.args.get('add', '').strip()
+    kitchen_name = request.args.get('kitchen', '').strip() or None
+    mood = normalize_mood(request.args.get('mood', session.get('last_mood', 'happy')))
+    session['last_mood'] = mood
+    if add_food:
+        add_to_session_cart(add_food, qty=1, kitchen_name=kitchen_name, increment_if_exists=True)
+        return redirect(url_for('cart_page', mood=mood))
+
+    summary = build_cart_summary()
+    kitchen_selected = session.get('cart_kitchen') or (summary['items'][0]['kitchen'] if summary['items'] else KITCHENS_CATALOG[0]['name'])
+    kitchen = get_kitchen_by_name(kitchen_selected)
+    return render_template(
+        'cart.html',
+        cart=summary,
+        kitchen=kitchen,
+        mood=mood,
+        mood_label=MOOD_LABEL_MAP.get(mood, 'Happy'),
+        available_meals=get_available_meals_payload(),
+    )
+
+@app.route('/api/cart', methods=['GET'])
+@login_required
+def api_get_cart():
+    return jsonify({'success': True, **build_cart_summary()})
+
+@app.route('/api/cart/add', methods=['POST'])
+@login_required
+def api_cart_add():
+    data = request.get_json() or {}
+    food_name = (data.get('food_name') or data.get('name') or '').strip()
+    if not food_name:
+        return jsonify({'success': False, 'error': 'Food name required'}), 400
+    qty = data.get('qty', 1)
+    kitchen_name = (data.get('kitchen') or '').strip() or None
+    summary = add_to_session_cart(food_name, qty=qty, kitchen_name=kitchen_name, increment_if_exists=True)
+    return jsonify({'success': True, **summary})
+
+@app.route('/api/cart/update', methods=['POST'])
+@login_required
+def api_cart_update():
+    data = request.get_json() or {}
+    food_name = (data.get('food_name') or data.get('name') or '').strip()
+    if not food_name:
+        return jsonify({'success': False, 'error': 'Food name required'}), 400
+    try:
+        new_qty = int(data.get('qty', 1))
+    except (TypeError, ValueError):
+        return jsonify({'success': False, 'error': 'Invalid quantity'}), 400
+
+    items = get_cart_items()
+    if new_qty <= 0:
+        items = [it for it in items if it['name'].lower() != food_name.lower()]
+    else:
+        clamped = min(20, new_qty)
+        found = False
+        for it in items:
+            if it['name'].lower() == food_name.lower():
+                it['qty'] = clamped
+                found = True
+                break
+        if not found:
+            summary = add_to_session_cart(food_name, qty=clamped)
+            return jsonify({'success': True, **summary})
+    save_cart_items(items)
+    return jsonify({'success': True, **build_cart_summary(items)})
+
+@app.route('/api/cart/remove', methods=['POST'])
+@login_required
+def api_cart_remove():
+    data = request.get_json() or {}
+    food_name = (data.get('food_name') or data.get('name') or '').strip()
+    items = [it for it in get_cart_items() if it['name'].lower() != food_name.lower()]
+    save_cart_items(items)
+    return jsonify({'success': True, **build_cart_summary(items)})
+
+@app.route('/api/cart/clear', methods=['POST'])
+@login_required
+def api_cart_clear():
+    save_cart_items([])
+    return jsonify({'success': True, **build_cart_summary([])})
+
 @app.route('/checkout')
 @login_required
 def checkout():
-    food_name = request.args.get('food', 'Miso & Ginger Ramen')
-    kitchen_name = request.args.get('kitchen', KITCHENS_CATALOG[0]['name'])
-    mood = normalize_mood(request.args.get('mood', 'happy'))
+    food_param = (request.args.get('food') or '').strip()
+    kitchen_param = (request.args.get('kitchen') or '').strip() or None
+    mood = normalize_mood(request.args.get('mood', session.get('last_mood', 'happy')))
+    session['last_mood'] = mood
 
-    meal = get_meal_by_name(food_name)
+    if food_param:
+        # Preserve existing cart items — only ensure this dish is included
+        add_to_session_cart(food_param, qty=1, kitchen_name=kitchen_param, increment_if_exists=False)
+    elif kitchen_param:
+        session['cart_kitchen'] = kitchen_param
+
+    summary = build_cart_summary()
+    if summary['items']:
+        primary_item = summary['items'][0]
+        meal = get_meal_by_name(primary_item['name'])
+        kitchen_name = kitchen_param or session.get('cart_kitchen') or primary_item['kitchen']
+    else:
+        meal = get_meal_by_name('Masala Dosa')
+        kitchen_name = kitchen_param or session.get('cart_kitchen') or KITCHENS_CATALOG[0]['name']
+
     kitchen = get_kitchen_by_name(kitchen_name)
     meta = get_or_create_meta(current_user.id)
-    unit_price = kitchen['price']
-    delivery_fee = 39
-    tax = round(unit_price * 0.05)
-    total = int(unit_price + delivery_fee + tax)
 
     return render_template(
         'checkout.html',
@@ -638,10 +878,12 @@ def checkout():
         kitchen=kitchen,
         mood=mood,
         mood_label=MOOD_LABEL_MAP.get(mood, 'Happy'),
-        unit_price=unit_price,
-        delivery_fee=delivery_fee,
-        tax=tax,
-        total=total,
+        unit_price=meal['price'],
+        delivery_fee=DELIVERY_FEE,
+        tax=summary['tax'],
+        total=summary['total'],
+        initial_cart=summary['items'],
+        available_meals=get_available_meals_payload(),
         default_address=meta.default_address or '12th Main Road, Indiranagar, Bengaluru 560038',
         user_phone=meta.phone or '',
         center_lat=DEFAULT_BLR_LAT,
@@ -711,7 +953,21 @@ def profile():
 def place_order():
     data = request.get_json() or {}
     restaurant_name = data.get('restaurant_name', KITCHENS_CATALOG[0]['name'])
-    food_name = data.get('food_name', 'Miso & Ginger Ramen')
+    items = data.get('items') or []
+    if items and isinstance(items, list):
+        parts = []
+        for it in items:
+            try:
+                q = max(1, int(it.get('qty', 1)))
+            except (TypeError, ValueError):
+                q = 1
+            nm = str(it.get('name', '')).strip()
+            if nm:
+                parts.append(f'{q}× {nm}' if q > 1 else nm)
+        food_name = ', '.join(parts) if parts else data.get('food_name', 'Masala Dosa')
+    else:
+        food_name = data.get('food_name', 'Masala Dosa')
+    food_name = food_name[:100]
     mood = normalize_mood(data.get('mood', 'neutral'))
 
     try:
@@ -728,6 +984,7 @@ def place_order():
             mood=mood,
         ))
         db.session.commit()
+        save_cart_items([])
         return jsonify({
             'success': True,
             'order_id': order.id,
@@ -834,10 +1091,14 @@ def logout():
     session.clear()
     return redirect(url_for('landing'))
 
+# Ensure tables exist when imported by gunicorn / Cloud Run
+with app.app_context():
+    db.create_all()
+
 if __name__ == '__main__':
-    with app.app_context():
-        db.create_all()
+    port = int(os.environ.get('PORT', 5000))
+    debug = os.environ.get('FLASK_DEBUG', 'false').lower() == 'true'
     print("🎉 MoodMeal AI is starting...")
     print("📸 Camera mood detection available:", FACE_DETECTION_AVAILABLE)
-    print("🌐 Server running on: http://127.0.0.1:5000")
-    app.run(debug=True)
+    print(f"🌐 Server running on: http://127.0.0.1:{port}")
+    app.run(host='0.0.0.0', port=port, debug=debug)

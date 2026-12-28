@@ -43,6 +43,7 @@
   <section id="panel-face" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
     <div class="relative w-full aspect-[4/3] rounded-md overflow-hidden bg-light-surface-container flex items-center justify-center">
       <video id="video" autoplay playsinline muted class="w-full h-full object-cover hidden"></video>
+      <img id="photo-preview" alt="Captured photo preview" class="w-full h-full object-cover hidden">
       <canvas id="canvas" class="hidden"></canvas>
       <div id="camera-placeholder" class="flex flex-col items-center gap-gutter-sm text-light-on-surface-variant px-gutter-lg text-center">
         <span class="material-symbols-outlined text-[40px] text-light-primary" aria-hidden="true">photo_camera</span>
@@ -59,8 +60,14 @@
 
       <button id="capture-btn" type="button" hidden
               class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-lg hover:bg-light-secondary hover:text-light-on-secondary transition-colors duration-state-change">
-        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">auto_awesome</span>
-        <span>Analyze face</span>
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">photo_camera</span>
+        <span>Take photo &amp; analyze</span>
+      </button>
+
+      <button id="retake-photo-btn" type="button" hidden
+              class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-lg hover:bg-light-secondary hover:text-light-on-secondary transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">replay</span>
+        <span id="retake-photo-label">Retake photo</span>
       </button>
 
       <label class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md rounded-full bg-light-surface-container-lowest text-light-primary border border-light-outline-variant font-label text-label-lg cursor-pointer hover:bg-light-surface-container-low transition-colors duration-state-change">
@@ -74,11 +81,26 @@
   <!-- SPEECH PANEL -->
   <section id="panel-speech" hidden class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
     <div class="flex flex-col items-center gap-gutter-sm py-gutter-md text-center">
-      <button id="mic-btn" type="button"
-              class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-light-secondary-container text-light-on-secondary-container transition-colors duration-state-change hover:bg-light-secondary hover:text-light-on-secondary">
+      <button id="mic-btn" type="button" aria-pressed="false" aria-label="Start or stop recording speech"
+              class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-light-secondary-container text-light-on-secondary-container transition-all duration-state-change hover:bg-light-secondary hover:text-light-on-secondary select-none touch-none cursor-pointer">
         <span id="mic-icon" class="material-symbols-outlined text-[36px]" aria-hidden="true">mic</span>
       </button>
-      <p id="mic-status" class="font-body text-body-md text-light-on-surface-variant">Tap the mic and say how your day feels.</p>
+      <p id="mic-status" class="font-body text-body-md text-light-on-surface-variant">Tap to start/stop, or hold (long press) to speak.</p>
+      <p class="font-body text-body-sm text-light-on-surface-variant/80">Pauses won't stop recording — stop manually when you finish speaking.</p>
+
+      <div class="flex flex-wrap items-center justify-center gap-gutter-sm pt-gutter-xs">
+        <button id="stop-mic-btn" type="button" hidden
+                class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-light-error text-light-on-error font-label text-label-md hover:opacity-90 transition-opacity cursor-pointer">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">stop_circle</span>
+          <span>Stop recording</span>
+        </button>
+
+        <button id="retake-speech-btn" type="button" hidden
+                class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-primary font-label text-label-md hover:bg-light-surface-container-low transition-colors cursor-pointer">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">replay</span>
+          <span>Retake speech</span>
+        </button>
+      </div>
     </div>
 
     <div class="flex flex-col gap-gutter-xs">
@@ -111,17 +133,24 @@
   <!-- RESULT CARD -->
   <div id="result-card" hidden class="rounded-lg bg-light-secondary-container border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
     <div class="flex items-start gap-gutter-md">
-      <span class="material-symbols-outlined text-[24px] text-light-on-secondary-container shrink-0" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">check_circle</span>
+      <span id="result-icon" class="material-symbols-outlined text-[24px] text-light-on-secondary-container shrink-0" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">check_circle</span>
       <div class="flex flex-col gap-gutter-xs">
         <h2 id="result-title" class="font-headline text-title-lg text-light-on-secondary-container">Detected mood</h2>
         <p id="result-subtitle" class="font-body text-body-md text-light-on-secondary-container">We matched meals and nearby hotels for how you feel.</p>
       </div>
     </div>
-    <a id="result-link" href="{{ url_for('recommendations') }}"
-       class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
-      <span>See recommended food</span>
-      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
-    </a>
+    <div class="flex flex-col sm:flex-row gap-gutter-sm">
+      <a id="result-link" href="{{ url_for('recommendations') }}"
+         class="flex-1 inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+        <span>See recommended food</span>
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+      </a>
+      <button id="result-retake-btn" type="button"
+              class="inline-flex items-center justify-center gap-gutter-xs px-gutter-xl py-gutter-md rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-primary font-label text-label-lg hover:bg-light-surface-container-low transition-colors duration-state-change cursor-pointer">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">replay</span>
+        <span id="result-retake-label">Retake</span>
+      </button>
+    </div>
   </div>
 
 </main>
@@ -137,14 +166,27 @@
       manual: document.getElementById('panel-manual'),
     };
     const resultCard = document.getElementById('result-card');
+    const resultIcon = document.getElementById('result-icon');
     const resultTitle = document.getElementById('result-title');
     const resultSubtitle = document.getElementById('result-subtitle');
     const resultLink = document.getElementById('result-link');
+    const resultRetakeBtn = document.getElementById('result-retake-btn');
+    const resultRetakeLabel = document.getElementById('result-retake-label');
+    let lastSource = 'face';
 
-    function showResult(label, moodKey, source) {
-      resultTitle.textContent = 'Detected: ' + label;
-      resultSubtitle.textContent = 'Matched via ' + source + ' analysis — ready to explore meals and nearby hotels.';
-      resultLink.href = '{{ url_for("recommendations") }}?mood=' + encodeURIComponent(moodKey) + '&source=' + encodeURIComponent(source);
+    function showResultCard(opts) {
+      lastSource = opts.source || 'face';
+      resultTitle.textContent = opts.title;
+      resultSubtitle.textContent = opts.subtitle;
+      resultIcon.textContent = opts.isError ? 'error' : 'check_circle';
+      if (opts.href) {
+        resultLink.href = opts.href;
+        resultLink.querySelector('span').textContent = opts.linkLabel || 'See recommended food';
+        resultLink.hidden = false;
+      } else {
+        resultLink.hidden = true;
+      }
+      resultRetakeLabel.textContent = lastSource === 'speech' ? 'Retake speech' : 'Retake photo';
       resultCard.hidden = false;
       resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
@@ -152,6 +194,9 @@
     tabs.forEach(function (tab) {
       tab.addEventListener('click', function () {
         const active = tab.dataset.tab;
+        if (active !== 'speech' && typeof stopSpeechRecording === 'function') {
+          stopSpeechRecording(false);
+        }
         tabs.forEach(function (t) {
           const isSel = t.dataset.tab === active;
           t.setAttribute('aria-selected', String(isSel));
@@ -168,98 +213,442 @@
 
     // Face analysis
     const video = document.getElementById('video');
+    const photoPreview = document.getElementById('photo-preview');
     const canvas = document.getElementById('canvas');
     const placeholder = document.getElementById('camera-placeholder');
     const startBtn = document.getElementById('start-camera');
     const captureBtn = document.getElementById('capture-btn');
+    const retakePhotoBtn = document.getElementById('retake-photo-btn');
+    const retakePhotoLabel = document.getElementById('retake-photo-label');
     const uploadInput = document.getElementById('photo-upload');
+    let cameraStream = null;
+    let photoMode = 'none'; // 'camera' | 'upload' | 'none'
+    let previewObjectUrl = null;
+
+    function clearPreviewUrl() {
+      if (previewObjectUrl) {
+        URL.revokeObjectURL(previewObjectUrl);
+        previewObjectUrl = null;
+      }
+    }
+
+    function retakePhoto() {
+      clearPreviewUrl();
+      photoPreview.classList.add('hidden');
+      photoPreview.removeAttribute('src');
+      uploadInput.value = '';
+      resultCard.hidden = true;
+      retakePhotoBtn.hidden = true;
+
+      if (cameraStream && cameraStream.active) {
+        video.classList.remove('hidden');
+        placeholder.classList.add('hidden');
+        captureBtn.hidden = false;
+        startBtn.hidden = true;
+        photoMode = 'camera';
+      } else {
+        video.classList.add('hidden');
+        placeholder.classList.remove('hidden');
+        captureBtn.hidden = true;
+        startBtn.hidden = false;
+        photoMode = 'none';
+      }
+    }
 
     async function sendImageBlob(blob) {
-      const formData = new FormData();
-      formData.append('image', blob, 'mood.jpg');
       try {
+        const formData = new FormData();
+        formData.append('image', blob, 'mood.jpg');
         const res = await fetch('{{ url_for("detect_mood_camera") }}', { method: 'POST', body: formData });
         const data = await res.json();
         if (data.success) {
           const conf = data.confidence ? ' (' + data.confidence + '% confidence)' : '';
-          resultTitle.textContent = 'Detected: ' + (data.label || data.mood) + conf;
-          resultSubtitle.textContent = data.reason || 'Analyzed from your facial expression — matched meals and nearby hotels are ready.';
-          resultLink.href = '{{ url_for("recommendations") }}?mood=' + encodeURIComponent(data.mood) + '&source=face';
-          resultLink.querySelector('span').textContent = 'See recommended food';
-          resultCard.hidden = false;
-          resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          showResultCard({
+            source: 'face',
+            isError: false,
+            title: 'Detected: ' + (data.label || data.mood) + conf,
+            subtitle: data.reason || 'Analyzed from your facial expression — matched meals and nearby hotels are ready.',
+            href: '{{ url_for("recommendations") }}?mood=' + encodeURIComponent(data.mood) + '&source=face',
+            linkLabel: 'See recommended food',
+          });
         } else {
-          resultTitle.textContent = 'Face not detected';
-          resultSubtitle.textContent = data.error || 'Please center your face in good lighting and try again.';
-          resultLink.href = '{{ url_for("detect_mood") }}';
-          resultLink.querySelector('span').textContent = 'Try again';
-          resultCard.hidden = false;
-          resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          showResultCard({
+            source: 'face',
+            isError: true,
+            title: 'Face not detected',
+            subtitle: data.error || 'Please center your face in good lighting and retake the photo.',
+            href: null,
+          });
         }
       } catch (e) {
-        resultTitle.textContent = 'Analysis failed';
-        resultSubtitle.textContent = 'Could not reach the face analyzer. Please try again.';
-        resultLink.href = '{{ url_for("detect_mood") }}';
-        resultLink.querySelector('span').textContent = 'Try again';
-        resultCard.hidden = false;
+        showResultCard({
+          source: 'face',
+          isError: true,
+          title: 'Analysis failed',
+          subtitle: 'Could not reach the face analyzer. Please retake and try again.',
+          href: null,
+        });
       }
     }
 
     startBtn.addEventListener('click', async function () {
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-        video.srcObject = stream;
+        cameraStream = await navigator.mediaDevices.getUserMedia({ video: true });
+        video.srcObject = cameraStream;
         video.classList.remove('hidden');
+        photoPreview.classList.add('hidden');
         placeholder.classList.add('hidden');
         startBtn.hidden = true;
         captureBtn.hidden = false;
+        retakePhotoBtn.hidden = true;
+        photoMode = 'camera';
       } catch (e) {
         placeholder.innerHTML = '<span class="material-symbols-outlined text-[40px] text-light-secondary">videocam_off</span><p class="font-body text-body-md">Camera unavailable. Upload a photo or switch to Speech / Manual.</p>';
       }
     });
 
     captureBtn.addEventListener('click', function () {
-      canvas.width = video.videoWidth || 320;
-      canvas.height = video.videoHeight || 240;
+      canvas.width = video.videoWidth || 640;
+      canvas.height = video.videoHeight || 480;
       canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
-      canvas.toBlob(sendImageBlob, 'image/jpeg');
+
+      // Freeze captured photo preview & show Retake option
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+      clearPreviewUrl();
+      photoPreview.src = dataUrl;
+      photoPreview.classList.remove('hidden');
+      video.classList.add('hidden');
+      placeholder.classList.add('hidden');
+      captureBtn.hidden = true;
+      retakePhotoLabel.textContent = 'Retake photo';
+      retakePhotoBtn.hidden = false;
+      photoMode = 'camera';
+
+      canvas.toBlob(function (blob) {
+        if (blob) sendImageBlob(blob);
+      }, 'image/jpeg', 0.92);
     });
 
     uploadInput.addEventListener('change', function () {
       if (uploadInput.files && uploadInput.files[0]) {
-        sendImageBlob(uploadInput.files[0]);
+        const file = uploadInput.files[0];
+        clearPreviewUrl();
+        previewObjectUrl = URL.createObjectURL(file);
+        photoPreview.src = previewObjectUrl;
+        photoPreview.classList.remove('hidden');
+        video.classList.add('hidden');
+        placeholder.classList.add('hidden');
+        startBtn.hidden = true;
+        captureBtn.hidden = true;
+        retakePhotoLabel.textContent = 'Retake / choose another photo';
+        retakePhotoBtn.hidden = false;
+        photoMode = 'upload';
+        sendImageBlob(file);
       }
     });
 
-    // Speech analysis
+    retakePhotoBtn.addEventListener('click', retakePhoto);
+
+    // Speech analysis (continuous — never stops on pauses; supports tap toggle & long-press)
     const micBtn = document.getElementById('mic-btn');
+    const micIcon = document.getElementById('mic-icon');
     const micStatus = document.getElementById('mic-status');
+    const stopMicBtn = document.getElementById('stop-mic-btn');
+    const retakeSpeechBtn = document.getElementById('retake-speech-btn');
     const speechText = document.getElementById('speech-text');
     const analyzeSpeechBtn = document.getElementById('analyze-speech-btn');
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
-    micBtn.addEventListener('click', function () {
+    let recognition = null;
+    let isRecording = false;
+    let manuallyStopped = false;
+    let accumulatedTranscript = '';
+    let sessionFinal = '';
+    let sessionInterim = '';
+    let restartTimer = null;
+    let consecutiveErrors = 0;
+
+    // Long-press handling
+    let pressTimer = null;
+    let didLongPress = false;
+    let ignoreNextClick = false;
+
+    function updateTranscriptDisplay() {
+      const combined = [accumulatedTranscript, sessionFinal, sessionInterim]
+        .map(function (s) { return (s || '').trim(); })
+        .filter(Boolean)
+        .join(' ');
+      speechText.value = combined;
+    }
+
+    function setMicUI(recording) {
+      micBtn.setAttribute('aria-pressed', String(recording));
+      if (recording) {
+        micBtn.className = 'inline-flex items-center justify-center w-20 h-20 rounded-full bg-light-error text-light-on-error ring-4 ring-light-error/30 animate-pulse transition-all duration-state-change select-none touch-none cursor-pointer';
+        micIcon.textContent = 'mic';
+        stopMicBtn.hidden = false;
+      } else {
+        micBtn.className = 'inline-flex items-center justify-center w-20 h-20 rounded-full bg-light-secondary-container text-light-on-secondary-container transition-all duration-state-change hover:bg-light-secondary hover:text-light-on-secondary select-none touch-none cursor-pointer';
+        micIcon.textContent = 'mic';
+        stopMicBtn.hidden = true;
+      }
+    }
+
+    function createRecognition() {
+      const rec = new SpeechRecognition();
+      rec.lang = 'en-US';
+      rec.continuous = true;
+      rec.interimResults = true;
+      rec.maxAlternatives = 1;
+
+      rec.onresult = function (event) {
+        consecutiveErrors = 0;
+        let finalPart = '';
+        let interimPart = '';
+        for (let i = 0; i < event.results.length; i++) {
+          const piece = (event.results[i][0] && event.results[i][0].transcript) ? event.results[i][0].transcript : '';
+          if (event.results[i].isFinal) {
+            finalPart += piece + ' ';
+          } else {
+            interimPart += piece + ' ';
+          }
+        }
+        sessionFinal = finalPart.trim();
+        sessionInterim = interimPart.trim();
+        updateTranscriptDisplay();
+      };
+
+      rec.onerror = function (event) {
+        const err = event && event.error ? event.error : 'unknown';
+        // Ignore pauses ('no-speech') and controlled aborts so recording keeps going
+        if ((err === 'no-speech' || err === 'aborted') && !manuallyStopped) {
+          return;
+        }
+        consecutiveErrors += 1;
+        if (err === 'not-allowed' || err === 'service-not-allowed' || err === 'audio-capture') {
+          manuallyStopped = true;
+          isRecording = false;
+          clearTimeout(restartTimer);
+          setMicUI(false);
+          retakeSpeechBtn.hidden = false;
+          micStatus.textContent = err === 'not-allowed' || err === 'service-not-allowed'
+            ? 'Microphone permission denied — allow mic access and tap Retake speech, or type below.'
+            : 'No microphone detected — check your mic and tap Retake speech, or type below.';
+          return;
+        }
+        if (consecutiveErrors >= 3) {
+          manuallyStopped = true;
+          isRecording = false;
+          clearTimeout(restartTimer);
+          setMicUI(false);
+          retakeSpeechBtn.hidden = false;
+          micStatus.textContent = 'Speech recognition interrupted — tap Retake speech to try again or type below.';
+        }
+      };
+
+      rec.onend = function () {
+        // Save everything captured before any browser auto-timeout
+        const leftover = [sessionFinal, sessionInterim]
+          .map(function (s) { return (s || '').trim(); })
+          .filter(Boolean)
+          .join(' ');
+        if (leftover) {
+          accumulatedTranscript = [accumulatedTranscript, leftover].filter(Boolean).join(' ').trim();
+        }
+        sessionFinal = '';
+        sessionInterim = '';
+        updateTranscriptDisplay();
+
+        if (isRecording && !manuallyStopped) {
+          // Auto-restart seamlessly so pauses NEVER stop recording
+          clearTimeout(restartTimer);
+          restartTimer = setTimeout(function () {
+            if (!isRecording || manuallyStopped) return;
+            try {
+              recognition = createRecognition();
+              recognition.start();
+            } catch (e) {
+              // Retry once more briefly if browser is still releasing mic
+              setTimeout(function () {
+                if (!isRecording || manuallyStopped) return;
+                try {
+                  recognition = createRecognition();
+                  recognition.start();
+                } catch (e2) {
+                  manuallyStopped = true;
+                  isRecording = false;
+                  setMicUI(false);
+                  retakeSpeechBtn.hidden = false;
+                  micStatus.textContent = 'Recording stopped unexpectedly — tap Retake speech to continue.';
+                }
+              }, 250);
+            }
+          }, 150);
+        } else {
+          setMicUI(false);
+          if (speechText.value.trim()) {
+            micStatus.textContent = 'Stopped. Review your transcript, tap Analyze speech mood, or Retake speech.';
+            retakeSpeechBtn.hidden = false;
+          } else {
+            micStatus.textContent = 'No speech captured — tap Retake speech to try again or type below.';
+            retakeSpeechBtn.hidden = false;
+          }
+        }
+      };
+
+      return rec;
+    }
+
+    function startSpeechRecording(resetText) {
       if (!SpeechRecognition) {
         micStatus.textContent = 'Browser speech recognition unavailable — type how you feel below.';
+        retakeSpeechBtn.hidden = false;
         return;
       }
-      const recognition = new SpeechRecognition();
-      recognition.lang = 'en-US';
-      recognition.interimResults = false;
-      micStatus.textContent = 'Listening… speak naturally.';
-      recognition.onresult = function (event) {
-        const transcript = event.results[0][0].transcript;
-        speechText.value = transcript;
-        micStatus.textContent = 'Captured! Tap "Analyze speech mood".';
-      };
-      recognition.onerror = function () {
-        micStatus.textContent = 'Could not hear audio — try again or type below.';
-      };
-      recognition.start();
+      clearTimeout(restartTimer);
+      if (resetText) {
+        accumulatedTranscript = '';
+        sessionFinal = '';
+        sessionInterim = '';
+        speechText.value = '';
+        resultCard.hidden = true;
+      } else {
+        accumulatedTranscript = speechText.value.trim();
+        sessionFinal = '';
+        sessionInterim = '';
+      }
+      manuallyStopped = false;
+      isRecording = true;
+      consecutiveErrors = 0;
+      setMicUI(true);
+      retakeSpeechBtn.hidden = false;
+      micStatus.textContent = 'Listening… pauses will NOT stop recording. Tap Stop when done.';
+
+      try {
+        if (recognition) {
+          try { recognition.abort(); } catch (e) {}
+        }
+        recognition = createRecognition();
+        recognition.start();
+      } catch (e) {
+        isRecording = false;
+        manuallyStopped = true;
+        setMicUI(false);
+        retakeSpeechBtn.hidden = false;
+        micStatus.textContent = 'Could not start microphone — tap Retake speech to try again.';
+      }
+    }
+
+    function stopSpeechRecording(showMsg) {
+      manuallyStopped = true;
+      isRecording = false;
+      clearTimeout(restartTimer);
+      setMicUI(false);
+      if (recognition) {
+        try { recognition.stop(); } catch (e) {}
+      }
+      const leftover = [sessionFinal, sessionInterim]
+        .map(function (s) { return (s || '').trim(); })
+        .filter(Boolean)
+        .join(' ');
+      if (leftover) {
+        accumulatedTranscript = [accumulatedTranscript, leftover].filter(Boolean).join(' ').trim();
+        sessionFinal = '';
+        sessionInterim = '';
+        updateTranscriptDisplay();
+      }
+      if (showMsg !== false) {
+        if (speechText.value.trim()) {
+          micStatus.textContent = 'Recording stopped. Tap "Analyze speech mood" or "Retake speech".';
+        } else {
+          micStatus.textContent = 'No speech captured — tap Retake speech to try again.';
+        }
+        retakeSpeechBtn.hidden = false;
+      }
+    }
+
+    // Long press (hold > 320ms): starts recording on hold, stops ONLY when released
+    micBtn.addEventListener('pointerdown', function (e) {
+      if (e.button !== undefined && e.button !== 0) return;
+      didLongPress = false;
+      clearTimeout(pressTimer);
+      pressTimer = setTimeout(function () {
+        didLongPress = true;
+        if (!isRecording) {
+          startSpeechRecording(false);
+          micStatus.textContent = 'Holding to speak… release when you finish talking.';
+        }
+      }, 320);
+    });
+
+    function endPointerPress() {
+      clearTimeout(pressTimer);
+      if (didLongPress) {
+        ignoreNextClick = true;
+        didLongPress = false;
+        if (isRecording) {
+          stopSpeechRecording(true);
+        }
+      }
+    }
+
+    micBtn.addEventListener('pointerup', endPointerPress);
+    micBtn.addEventListener('pointerleave', function () {
+      // Only stop on leave if user was actively holding a long-press
+      if (didLongPress) endPointerPress();
+      else clearTimeout(pressTimer);
+    });
+    micBtn.addEventListener('pointercancel', endPointerPress);
+
+    // Prevent long-press context menu on mobile
+    micBtn.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+    // Single tap toggles start/stop cleanly (stays on through pauses!)
+    micBtn.addEventListener('click', function () {
+      if (ignoreNextClick) {
+        ignoreNextClick = false;
+        return;
+      }
+      if (isRecording) {
+        stopSpeechRecording(true);
+      } else {
+        startSpeechRecording(false);
+      }
+    });
+
+    stopMicBtn.addEventListener('click', function () {
+      stopSpeechRecording(true);
+    });
+
+    retakeSpeechBtn.addEventListener('click', function () {
+      startSpeechRecording(true);
+    });
+
+    resultRetakeBtn.addEventListener('click', function () {
+      if (lastSource === 'speech') {
+        startSpeechRecording(true);
+      } else {
+        retakePhoto();
+      }
     });
 
     analyzeSpeechBtn.addEventListener('click', async function () {
+      if (isRecording) {
+        stopSpeechRecording(false);
+      }
       const transcript = speechText.value.trim();
+      if (!transcript) {
+        micStatus.textContent = 'Nothing captured yet — tap Retake speech to try again or type how you feel.';
+        retakeSpeechBtn.hidden = false;
+        showResultCard({
+          source: 'speech',
+          isError: true,
+          title: 'No speech detected',
+          subtitle: 'Speech was not captured. Tap "Retake speech" to record again or type how you feel.',
+          href: null,
+        });
+        return;
+      }
       try {
         const res = await fetch('{{ url_for("detect_mood_voice") }}', {
           method: 'POST',
@@ -269,15 +658,31 @@
         const data = await res.json();
         if (data.success) {
           const conf = data.confidence ? ' (' + data.confidence + '% confidence)' : '';
-          resultTitle.textContent = 'Detected: ' + (data.label || data.mood) + conf;
-          resultSubtitle.textContent = data.reason || 'Matched via speech analysis — ready to explore meals and nearby hotels.';
-          resultLink.href = '{{ url_for("recommendations") }}?mood=' + encodeURIComponent(data.mood) + '&source=speech';
-          resultLink.querySelector('span').textContent = 'See recommended food';
-          resultCard.hidden = false;
-          resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          showResultCard({
+            source: 'speech',
+            isError: false,
+            title: 'Detected: ' + (data.label || data.mood) + conf,
+            subtitle: data.reason || 'Matched via speech analysis — ready to explore meals and nearby hotels.',
+            href: '{{ url_for("recommendations") }}?mood=' + encodeURIComponent(data.mood) + '&source=speech',
+            linkLabel: 'See recommended food',
+          });
+        } else {
+          showResultCard({
+            source: 'speech',
+            isError: true,
+            title: 'Speech analysis failed',
+            subtitle: data.error || 'Could not analyze your speech. Tap "Retake speech" to try again.',
+            href: null,
+          });
         }
       } catch (e) {
-        showResult('Sad', 'sad', 'speech');
+        showResultCard({
+          source: 'speech',
+          isError: true,
+          title: 'Speech analysis failed',
+          subtitle: 'Could not reach the speech analyzer. Tap "Retake speech" to try again.',
+          href: null,
+        });
       }
     });
   })();

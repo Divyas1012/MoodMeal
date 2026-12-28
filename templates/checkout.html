@@ -11,12 +11,12 @@
 <header class="sticky top-0 z-20 w-full bg-light-surface/95 backdrop-blur border-b border-light-outline-variant">
   <div class="max-w-5xl mx-auto w-full px-page-margin sm:px-8 py-gutter-md flex items-center justify-between gap-gutter-md">
     <div class="flex items-center gap-gutter-md">
-      <a href="{{ url_for('restaurants', food=meal.name, mood=mood) }}" aria-label="Back to Nearby kitchens"
+      <a href="{{ url_for('cart_page', mood=mood) }}" aria-label="Back to Your cart"
          class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
         <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
       </a>
       <div class="flex flex-col">
-        <h1 class="font-headline text-headline-lg-mobile sm:text-headline-md text-light-on-surface">Your order</h1>
+        <h1 class="font-headline text-headline-lg-mobile sm:text-headline-md text-light-on-surface">Payment &amp; checkout</h1>
         <span class="font-body text-body-sm text-light-on-surface-variant">{{ kitchen.name }} · {{ kitchen.distance }} away</span>
       </div>
     </div>
@@ -38,36 +38,63 @@
     </div>
   </section>
 
-  <!-- Matched Meal Item -->
+  <!-- Order Cart Items (editable before billing) -->
   <section aria-labelledby="item-heading" class="flex flex-col gap-gutter-md">
-    <div class="flex items-center justify-between gap-gutter-md">
-      <h2 id="item-heading" class="font-headline text-headline-sm text-light-on-surface">Matched meal</h2>
-      <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">
-        For: {{ mood_label }}
-      </span>
+    <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm">
+        <h2 id="item-heading" class="font-headline text-headline-sm text-light-on-surface">Your cart</h2>
+        <span id="cart-count-badge" class="inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant font-label text-label-sm tabular-nums">1 item</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-gutter-sm">
+        <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">
+          For: {{ mood_label }}
+        </span>
+        <a href="{{ url_for('index', mood=mood) }}"
+           class="inline-flex items-center gap-1 px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-sm hover:bg-light-surface-container-low transition-colors">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">restaurant_menu</span>
+          <span>Browse menu</span>
+        </a>
+        <button id="toggle-add-item-btn" type="button"
+                class="inline-flex items-center gap-1 px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-primary font-label text-label-sm hover:bg-light-surface-container-low transition-colors cursor-pointer">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+          <span>Add dish</span>
+        </button>
+      </div>
     </div>
 
-    <article class="w-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
-      <div class="flex items-start gap-gutter-md">
-        <img src="{{ meal.image }}" alt="{{ meal.alt }}" class="w-20 h-20 object-cover rounded-md bg-light-surface-container shrink-0">
-        <div class="flex-1 flex flex-col gap-gutter-xs">
-          <div class="flex items-start justify-between gap-gutter-sm">
-            <h3 class="font-headline text-title-lg text-light-on-surface">{{ meal.name }}</h3>
-            <span id="item-price" class="font-label text-label-lg text-light-on-surface tabular-nums">₹{{ unit_price|int }}</span>
-          </div>
-          <p class="font-body text-body-sm text-light-on-surface-variant">
-            {{ meal.short_desc }}
-          </p>
-          <div class="pt-gutter-xs flex items-center gap-gutter-md">
-            <div class="inline-flex items-center gap-gutter-md px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low border border-light-outline-variant">
-              <button id="qty-minus" type="button" aria-label="Decrease quantity" class="text-light-on-surface hover:text-light-primary font-label text-label-lg px-gutter-xs">−</button>
-              <span id="qty-value" class="font-label text-label-md text-light-on-surface tabular-nums">1</span>
-              <button id="qty-plus" type="button" aria-label="Increase quantity" class="text-light-on-surface hover:text-light-primary font-label text-label-lg px-gutter-xs">+</button>
-            </div>
-          </div>
-        </div>
+    <!-- Inline Add Dish Drawer -->
+    <div id="add-item-panel" hidden class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <label for="add-item-search" class="font-label text-label-md text-light-on-surface">Add another dish from the menu</label>
+        <button id="close-add-item-btn" type="button" class="text-light-on-surface-variant hover:text-light-on-surface cursor-pointer" aria-label="Close add dish menu">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </button>
       </div>
-    </article>
+      <input id="add-item-search" type="search" placeholder="Search dishes (e.g. Pani Puri, Masala Dosa, Ice Cream)..."
+             class="w-full rounded-DEFAULT bg-light-surface border border-light-outline-variant px-gutter-md py-gutter-sm text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary">
+      <div id="add-item-list" class="max-h-56 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-gutter-xs pr-1"></div>
+    </div>
+
+    <!-- Cart Item Rows -->
+    <div id="cart-items" class="flex flex-col gap-gutter-sm"></div>
+
+    <!-- Empty Cart State -->
+    <div id="empty-cart-state" hidden class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-xl flex flex-col items-center text-center gap-gutter-sm">
+      <span class="material-symbols-outlined text-[36px] text-light-on-surface-variant" aria-hidden="true">shopping_cart</span>
+      <h3 class="font-headline text-title-lg text-light-on-surface">Your cart is empty</h3>
+      <p class="font-body text-body-sm text-light-on-surface-variant">Add a dish below to continue to billing.</p>
+      <div class="flex flex-wrap items-center justify-center gap-gutter-sm pt-gutter-xs">
+        <button id="empty-add-dish-btn" type="button"
+                class="inline-flex items-center gap-1 px-gutter-lg py-gutter-sm rounded-full bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container transition-colors cursor-pointer">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+          <span>Add a dish</span>
+        </button>
+        <a href="{{ url_for('recommendations', mood=mood) }}"
+           class="inline-flex items-center gap-1 px-gutter-lg py-gutter-sm rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-primary font-label text-label-md hover:bg-light-surface-container-low transition-colors">
+          <span>Browse recommendations</span>
+        </a>
+      </div>
+    </div>
   </section>
 
   <!-- Delivery Details -->
@@ -203,24 +230,60 @@
 {% block scripts %}
 <script>
   (function () {
-    const unitPrice = {{ unit_price | tojson }};
-    const delivery = {{ delivery_fee | tojson }};
+    const initialUnitPrice = Number({{ unit_price | tojson }}) || 0;
+    const delivery = Number({{ delivery_fee | tojson }}) || 0;
     const restaurantName = {{ kitchen.name | tojson }};
-    const foodName = {{ meal.name | tojson }};
     const mood = {{ mood | tojson }};
     const etaText = {{ kitchen.eta | tojson }};
-    let qty = 1;
+    const availableMeals = {{ (available_meals if available_meals is defined else []) | tojson }};
 
-    const qtyVal = document.getElementById('qty-value');
-    const itemPrice = document.getElementById('item-price');
+    const initialCartFromServer = {{ (initial_cart if initial_cart is defined else []) | tojson }};
+    let cart = (initialCartFromServer && initialCartFromServer.length) ? initialCartFromServer : [];
+    let currentTotal = {{ total | int }};
+    let placedTrackUrl = null;
+
+    async function syncCartApi(url, payload) {
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload || {})
+        });
+        const data = await res.json();
+        if (data.success) {
+          cart = data.items || [];
+          if (window.MoodMealCart && window.MoodMealCart.setBadge) {
+            window.MoodMealCart.setBadge(data.total_qty || 0);
+          }
+          renderCart();
+        }
+      } catch (e) {
+        renderCart();
+      }
+    }
+
+    const cartItemsEl = document.getElementById('cart-items');
+    const emptyCartEl = document.getElementById('empty-cart-state');
+    const cartCountBadge = document.getElementById('cart-count-badge');
     const subtotalVal = document.getElementById('subtotal-val');
     const taxVal = document.getElementById('tax-val');
     const totalVal = document.getElementById('total-val');
     const orderLabel = document.getElementById('place-order-label');
     const placeOrderBtn = document.getElementById('place-order-btn');
     const confirmedBanner = document.getElementById('order-confirmed-banner');
+    const addItemPanel = document.getElementById('add-item-panel');
+    const addItemSearch = document.getElementById('add-item-search');
+    const addItemList = document.getElementById('add-item-list');
+    const toggleAddItemBtn = document.getElementById('toggle-add-item-btn');
+    const closeAddItemBtn = document.getElementById('close-add-item-btn');
+    const emptyAddDishBtn = document.getElementById('empty-add-dish-btn');
 
-    let currentTotal = {{ total | int }};
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+
     function getSelectedPayment() {
       const checked = document.querySelector('input[name="payment_method"]:checked');
       return checked ? checked.value : 'phonepe';
@@ -232,15 +295,165 @@
       upi: 'UPI app',
       cod: 'Cash on Delivery'
     };
+
+    function getOrderSummaryName() {
+      if (!cart.length) return {{ meal.name | tojson }};
+      return cart.map(function (it) {
+        return (it.qty > 1 ? it.qty + '× ' : '') + it.name;
+      }).join(', ');
+    }
+
     function buildUpiDeepLink(method, amount) {
       const am = Number(amount).toFixed(2);
-      const params = 'pa=moodmeal@ybl&pn=MoodMeal&am=' + am + '&cu=INR&tn=' + encodeURIComponent('MoodMeal - ' + foodName);
+      const params = 'pa=moodmeal@ybl&pn=MoodMeal&am=' + am + '&cu=INR&tn=' + encodeURIComponent('MoodMeal - ' + getOrderSummaryName());
       if (method === 'phonepe') return 'phonepe://pay?' + params;
       if (method === 'gpay') return 'tez://upi/pay?' + params;
       if (method === 'paytm') return 'paytmmp://pay?' + params;
       if (method === 'upi') return 'upi://pay?' + params;
       return null;
     }
+
+    function updateTotals() {
+      let totalQty = 0;
+      let sub = 0;
+      cart.forEach(function (item) {
+        totalQty += item.qty;
+        sub += Math.round(item.price * item.qty);
+      });
+      const deliveryCharge = cart.length > 0 ? Math.round(delivery) : 0;
+      const tax = Math.round(sub * 0.05);
+      const total = sub + deliveryCharge + tax;
+      currentTotal = total;
+
+      cartCountBadge.textContent = totalQty + (totalQty === 1 ? ' item' : ' items');
+      subtotalVal.textContent = '₹' + sub;
+      taxVal.textContent = '₹' + tax;
+      totalVal.textContent = '₹' + total;
+
+      if (!placedTrackUrl) {
+        if (cart.length === 0) {
+          placeOrderBtn.disabled = true;
+          placeOrderBtn.classList.add('opacity-50', 'cursor-not-allowed');
+          orderLabel.textContent = 'Add a dish to pay';
+        } else {
+          placeOrderBtn.disabled = false;
+          placeOrderBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+          const m = getSelectedPayment();
+          orderLabel.textContent = (m === 'cod' ? 'Place order' : 'Pay now via ' + paymentLabels[m]) + ' · ₹' + total;
+        }
+      }
+    }
+
+    function renderCart() {
+      if (cart.length === 0) {
+        cartItemsEl.innerHTML = '';
+        emptyCartEl.hidden = false;
+        updateTotals();
+        return;
+      }
+      emptyCartEl.hidden = true;
+      cartItemsEl.innerHTML = cart.map(function (item, idx) {
+        const lineTotal = Math.round(item.price * item.qty);
+        return `
+          <article class="w-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md" data-index="${idx}">
+            <div class="flex items-start gap-gutter-md">
+              <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.alt || item.name)}" class="w-20 h-20 object-cover rounded-md bg-light-surface-container shrink-0">
+              <div class="flex-1 min-w-0 flex flex-col gap-gutter-xs">
+                <div class="flex items-start justify-between gap-gutter-sm">
+                  <div class="min-w-0">
+                    <h3 class="font-headline text-title-lg text-light-on-surface">${escapeHtml(item.name)}</h3>
+                    <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums">₹${Math.round(item.price)} each</span>
+                  </div>
+                  <span class="font-label text-label-lg text-light-on-surface tabular-nums shrink-0">₹${lineTotal}</span>
+                </div>
+                <p class="font-body text-body-sm text-light-on-surface-variant">${escapeHtml(item.short_desc || '')}</p>
+                <div class="pt-gutter-xs flex flex-wrap items-center justify-between gap-gutter-sm">
+                  <div class="inline-flex items-center rounded-full bg-light-surface-container-low border border-light-outline-variant overflow-hidden">
+                    <button type="button" data-action="minus" data-index="${idx}" aria-label="Decrease quantity of ${escapeHtml(item.name)}"
+                            class="w-9 h-9 inline-flex items-center justify-center text-light-on-surface hover:bg-light-surface-container hover:text-light-primary font-label text-title-lg transition-colors cursor-pointer select-none">−</button>
+                    <span class="min-w-[2.25rem] text-center font-label text-label-lg text-light-on-surface tabular-nums select-none">${item.qty}</span>
+                    <button type="button" data-action="plus" data-index="${idx}" aria-label="Increase quantity of ${escapeHtml(item.name)}"
+                            class="w-9 h-9 inline-flex items-center justify-center text-light-on-surface hover:bg-light-surface-container hover:text-light-primary font-label text-title-lg transition-colors cursor-pointer select-none">+</button>
+                  </div>
+                  <button type="button" data-action="remove" data-index="${idx}" aria-label="Remove ${escapeHtml(item.name)} from cart"
+                          class="inline-flex items-center gap-1 px-gutter-sm py-1.5 rounded-full text-light-error hover:bg-light-error-container/50 font-label text-label-sm transition-colors cursor-pointer">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">delete</span>
+                    <span>Remove</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </article>`;
+      }).join('');
+      updateTotals();
+    }
+
+    // Event delegation for − / + / Remove buttons synced directly with persistent server cart
+    cartItemsEl.addEventListener('click', function (e) {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const idx = parseInt(btn.getAttribute('data-index'), 10);
+      const action = btn.getAttribute('data-action');
+      if (isNaN(idx) || idx < 0 || idx >= cart.length) return;
+      const item = cart[idx];
+
+      if (action === 'plus') {
+        if (item.qty < 20) {
+          syncCartApi('{{ url_for("api_cart_update") }}', { food_name: item.name, qty: item.qty + 1 });
+        }
+      } else if (action === 'minus') {
+        syncCartApi('{{ url_for("api_cart_update") }}', { food_name: item.name, qty: item.qty - 1 });
+      } else if (action === 'remove') {
+        syncCartApi('{{ url_for("api_cart_remove") }}', { food_name: item.name });
+      }
+    });
+
+    function renderAddDishList(query) {
+      const q = (query || '').trim().toLowerCase();
+      const filtered = availableMeals.filter(function (m) {
+        return !q || m.name.toLowerCase().includes(q) || (m.tag && m.tag.toLowerCase().includes(q));
+      }).slice(0, 30);
+
+      if (!filtered.length) {
+        addItemList.innerHTML = '<p class="col-span-full font-body text-body-sm text-light-on-surface-variant py-2">No matching dishes found.</p>';
+        return;
+      }
+      addItemList.innerHTML = filtered.map(function (m) {
+        return `
+          <button type="button" data-add-name="${escapeHtml(m.name)}"
+                  class="flex items-center gap-gutter-sm p-2 rounded-md bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-primary text-left transition-colors cursor-pointer">
+            <img src="${escapeHtml(m.image)}" alt="${escapeHtml(m.name)}" class="w-11 h-11 rounded object-cover shrink-0 bg-light-surface-container">
+            <div class="flex-1 min-w-0">
+              <div class="font-label text-label-md text-light-on-surface truncate">${escapeHtml(m.name)}</div>
+              <div class="font-body text-body-sm text-light-on-surface-variant tabular-nums">₹${Math.round(m.price)}</div>
+            </div>
+            <span class="material-symbols-outlined text-[18px] text-light-primary shrink-0" aria-hidden="true">add_circle</span>
+          </button>`;
+      }).join('');
+    }
+
+    function openAddPanel() {
+      addItemPanel.hidden = false;
+      renderAddDishList(addItemSearch.value);
+      addItemSearch.focus();
+    }
+
+    toggleAddItemBtn.addEventListener('click', function () {
+      if (addItemPanel.hidden) openAddPanel();
+      else addItemPanel.hidden = true;
+    });
+    closeAddItemBtn.addEventListener('click', function () { addItemPanel.hidden = true; });
+    emptyAddDishBtn.addEventListener('click', openAddPanel);
+    addItemSearch.addEventListener('input', function () { renderAddDishList(addItemSearch.value); });
+
+    addItemList.addEventListener('click', function (e) {
+      const btn = e.target.closest('button[data-add-name]');
+      if (!btn) return;
+      const name = btn.getAttribute('data-add-name');
+      syncCartApi('{{ url_for("api_cart_add") }}', { food_name: name, qty: 1, kitchen: restaurantName });
+      addItemPanel.hidden = true;
+      addItemSearch.value = '';
+    });
 
     // Highlight active payment card
     document.querySelectorAll('input[name="payment_method"]').forEach(function (radio) {
@@ -252,46 +465,20 @@
         const activeCard = radio.closest('.payment-option');
         activeCard.classList.remove('border', 'border-light-outline-variant');
         activeCard.classList.add('border-2', 'border-light-primary');
-        if (!placedTrackUrl) {
-          orderLabel.textContent = (radio.value === 'cod' ? 'Place order' : 'Pay now via ' + paymentLabels[radio.value]) + ' · ₹' + currentTotal;
-        }
+        updateTotals();
       });
     });
 
-    function updateTotals() {
-      const sub = Math.round(unitPrice * qty);
-      const tax = Math.round(sub * 0.05);
-      const total = sub + Math.round(delivery) + tax;
-      currentTotal = total;
-      qtyVal.textContent = String(qty);
-      itemPrice.textContent = '₹' + sub;
-      subtotalVal.textContent = '₹' + sub;
-      taxVal.textContent = '₹' + tax;
-      totalVal.textContent = '₹' + total;
-      const m = getSelectedPayment();
-      orderLabel.textContent = (m === 'cod' ? 'Place order' : 'Pay now via ' + paymentLabels[m]) + ' · ₹' + total;
-    }
+    // Render initial cart right away (before map init, so nothing can block it)
+    renderCart();
 
-    document.getElementById('qty-minus').addEventListener('click', function () {
-      if (qty > 1) { qty -= 1; updateTotals(); }
-    });
-
-    document.getElementById('qty-plus').addEventListener('click', function () {
-      if (qty < 6) { qty += 1; updateTotals(); }
-    });
-
-    let placedTrackUrl = null;
     const addressInput = document.getElementById('delivery-address');
 
-    // Interactive Delivery Map
+    // Interactive Delivery Map (guarded so CDN issues never block cart editing)
+    let dMap = null;
+    let pin = null;
     const startLat = {{ center_lat | tojson }};
     const startLng = {{ center_lng | tojson }};
-    const dMap = L.map('delivery-map').setView([startLat, startLng], 13);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      attribution: '&copy; OpenStreetMap'
-    }).addTo(dMap);
-    const pin = L.marker([startLat, startLng], { draggable: true }).addTo(dMap);
 
     async function reverseGeocode(lat, lng) {
       try {
@@ -305,22 +492,38 @@
       addressInput.value = 'Pinned location (' + lat.toFixed(4) + ', ' + lng.toFixed(4) + '), Bengaluru';
     }
 
-    pin.on('dragend', function () {
-      const p = pin.getLatLng();
-      reverseGeocode(p.lat, p.lng);
-    });
-    dMap.on('click', function (e) {
-      pin.setLatLng(e.latlng);
-      reverseGeocode(e.latlng.lat, e.latlng.lng);
-    });
+    try {
+      if (typeof L !== 'undefined') {
+        dMap = L.map('delivery-map').setView([startLat, startLng], 13);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 19,
+          attribution: '&copy; OpenStreetMap'
+        }).addTo(dMap);
+        pin = L.marker([startLat, startLng], { draggable: true }).addTo(dMap);
+        pin.on('dragend', function () {
+          const p = pin.getLatLng();
+          reverseGeocode(p.lat, p.lng);
+        });
+        dMap.on('click', function (e) {
+          pin.setLatLng(e.latlng);
+          reverseGeocode(e.latlng.lat, e.latlng.lng);
+        });
+      } else {
+        document.getElementById('delivery-map').innerHTML = '<div class="w-full h-full flex items-center justify-center text-sm text-light-on-surface-variant p-4">Map unavailable offline — enter your delivery address below.</div>';
+      }
+    } catch (e) {
+      // Keep checkout & cart fully functional even if map fails
+    }
 
     document.getElementById('use-gps-btn').addEventListener('click', function () {
       if (!navigator.geolocation) return alert('Geolocation not supported.');
       navigator.geolocation.getCurrentPosition(function (pos) {
         const lat = pos.coords.latitude;
         const lng = pos.coords.longitude;
-        dMap.setView([lat, lng], 16);
-        pin.setLatLng([lat, lng]);
+        if (dMap && pin) {
+          dMap.setView([lat, lng], 16);
+          pin.setLatLng([lat, lng]);
+        }
         reverseGeocode(lat, lng);
       }, function () {
         alert('Location denied — drag the pin or type your address manually.');
@@ -332,7 +535,13 @@
         window.location.href = placedTrackUrl;
         return;
       }
+      if (!cart.length) {
+        openAddPanel();
+        return;
+      }
       const method = getSelectedPayment();
+      const totalQty = cart.reduce(function (s, it) { return s + it.qty; }, 0);
+      const summaryName = getOrderSummaryName();
       placeOrderBtn.disabled = true;
       let trackUrl = '{{ url_for("track_latest") }}';
       try {
@@ -341,9 +550,10 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             restaurant_name: restaurantName,
-            food_name: foodName,
+            food_name: summaryName,
             mood: mood,
-            quantity: qty,
+            quantity: totalQty,
+            items: cart.map(function (it) { return { name: it.name, qty: it.qty, price: it.price }; }),
             payment_method: method,
             delivery_address: addressInput.value.trim()
           })
@@ -354,6 +564,9 @@
         // Still confirm UI gracefully
       }
       placedTrackUrl = trackUrl;
+      if (window.MoodMealCart && window.MoodMealCart.setBadge) {
+        window.MoodMealCart.setBadge(0);
+      }
       confirmedBanner.hidden = false;
       confirmedBanner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 

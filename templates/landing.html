@@ -77,34 +77,34 @@
           <!-- Tall Feature Card -->
           <div class="anim-float col-span-1 row-span-2 rounded-xl overflow-hidden bg-light-surface-container-lowest border border-light-outline-variant shadow-sm card-lift flex flex-col">
             <div class="overflow-hidden flex-1">
-              <img src="/static/image/food/picy_ramen.jpg" alt="Miso and ginger ramen bowl" class="w-full h-full min-h-[220px] sm:min-h-[300px] object-cover">
+              <img src="{{ featured_meals[0].image }}" alt="{{ featured_meals[0].name }}" class="w-full h-full min-h-[220px] sm:min-h-[300px] object-cover">
             </div>
             <div class="p-gutter-md flex flex-col gap-gutter-xs">
-              <span class="inline-flex self-start px-gutter-sm py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">Steady warmth</span>
-              <span class="font-headline text-title-md text-light-on-surface">Miso &amp; Ginger Ramen</span>
-              <span class="font-body text-body-sm text-light-on-surface-variant">For overwhelmed evenings</span>
+              <span class="inline-flex self-start px-gutter-sm py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">{{ featured_meals[0].tag }}</span>
+              <span class="font-headline text-title-md text-light-on-surface">{{ featured_meals[0].name }}</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant">Happy · Sad · Crying</span>
             </div>
           </div>
 
           <!-- Top Right Card -->
           <div class="anim-float-alt rounded-xl overflow-hidden bg-light-surface-container-lowest border border-light-outline-variant shadow-sm card-lift">
             <div class="overflow-hidden">
-              <img src="/static/image/food/healthy_bowl.jpg" alt="Golden turmeric rice bowl" class="w-full h-32 sm:h-40 object-cover">
+              <img src="{{ featured_meals[1].image }}" alt="{{ featured_meals[1].name }}" class="w-full h-32 sm:h-40 object-cover">
             </div>
             <div class="p-gutter-md flex flex-col gap-gutter-xs">
-              <span class="font-headline text-title-md text-light-on-surface">Golden Turmeric Bowl</span>
-              <span class="font-body text-body-sm text-light-on-surface-variant">Need focus</span>
+              <span class="font-headline text-title-md text-light-on-surface">{{ featured_meals[1].name }}</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant">Happy vibes</span>
             </div>
           </div>
 
           <!-- Bottom Right Card -->
           <div class="anim-float rounded-xl overflow-hidden bg-light-surface-container-lowest border border-light-outline-variant shadow-sm card-lift">
             <div class="overflow-hidden">
-              <img src="/static/image/food/mac_cheese.jpeg" alt="Warm comfort bowl" class="w-full h-32 sm:h-40 object-cover">
+              <img src="{{ featured_meals[2].image }}" alt="{{ featured_meals[2].name }}" class="w-full h-32 sm:h-40 object-cover">
             </div>
             <div class="p-gutter-md flex flex-col gap-gutter-xs">
-              <span class="font-headline text-title-md text-light-on-surface">Creamy Mac &amp; Cheese</span>
-              <span class="font-body text-body-sm text-light-on-surface-variant">Cozy &amp; calm</span>
+              <span class="font-headline text-title-md text-light-on-surface">{{ featured_meals[2].name }}</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant">Warm comfort</span>
             </div>
           </div>
         </div>
@@ -122,21 +122,15 @@
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg">
-        {% set showcase = [
-          {'img': '/static/image/food/healthy_bowl.jpg', 'mood': 'Need focus', 'title': 'Fresh Buddha Bowl', 'desc': 'Quinoa, avocado & crisp greens for steady clarity.'},
-          {'img': '/static/image/food/tropical_smoothie.jpg', 'mood': 'Low energy', 'title': 'Tropical Smoothie', 'desc': 'Mango & pineapple blend for a gentle, bright lift.'},
-          {'img': '/static/image/food/picy_ramen.jpg', 'mood': 'Restless', 'title': 'Spicy Ramen', 'desc': 'Warm chili-miso broth to channel energy smoothly.'},
-          {'img': '/static/image/food/chocolate_cake.jpeg', 'mood': 'Cozy & calm', 'title': 'Chocolate Lava Cake', 'desc': 'Rich warm treat for slow, comforting evenings.'}
-        ] %}
-        {% for item in showcase %}
+        {% for item in showcase_meals %}
         <div class="rounded-xl overflow-hidden bg-light-surface-container-lowest border border-light-outline-variant card-lift flex flex-col">
           <div class="overflow-hidden">
-            <img src="{{ item.img }}" alt="{{ item.title }}" class="w-full h-44 object-cover bg-light-surface-container">
+            <img src="{{ item.meal.image }}" alt="{{ item.meal.name }}" class="w-full h-44 object-cover bg-light-surface-container">
           </div>
           <div class="p-gutter-lg flex flex-col gap-gutter-xs">
             <span class="inline-flex self-start px-gutter-sm py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">{{ item.mood }}</span>
-            <h3 class="font-headline text-title-lg text-light-on-surface">{{ item.title }}</h3>
-            <p class="font-body text-body-sm text-light-on-surface-variant">{{ item.desc }}</p>
+            <h3 class="font-headline text-title-lg text-light-on-surface">{{ item.meal.name }}</h3>
+            <p class="font-body text-body-sm text-light-on-surface-variant">{{ item.meal.short_desc }}</p>
           </div>
         </div>
         {% endfor %}

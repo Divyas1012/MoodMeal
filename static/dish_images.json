@@ -1,0 +1,347 @@
+{
+  "Masala Dosa": {
+    "url": "https://images.unsplash.com/photo-1668236543090-82eba5ee5976?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4MzEwNDB8MHwxfHNlYXJjaHwxfHxtYXNhbGElMjBkb3NhfGVufDB8MHx8fDE3OTgzNzgzNjN8MA&ixlib=rb-4.1.0&q=80&w=400",
+    "source": "unsplash",
+    "title": "A crispy dosa served with potato masala, sambar, and three types of chutney"
+  },
+  "Pizza": {
+    "url": "https://images.unsplash.com/photo-1513104890138-7c749659a591?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4MzEwNDB8MHwxfHNlYXJjaHwxfHxtYXJnaGVyaXRhJTIwcGl6emF8ZW58MHwwfHx8MTc5ODM3ODM2N3ww&ixlib=rb-4.1.0&q=80&w=400",
+    "source": "unsplash",
+    "title": "A sliced cheese pizza with cherry tomatoes and rosemary on a wooden board"
+  },
+  "Chocolate Cake": {
+    "url": "https://images.unsplash.com/photo-1607257882338-70f7dd2ae344?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4MzEwNDB8MHwxfHNlYXJjaHwxfHxjaG9jb2xhdGUlMjBjYWtlJTIwc2xpY2V8ZW58MHwwfHx8MTc5ODM3ODM2OHww&ixlib=rb-4.1.0&q=80&w=400",
+    "source": "unsplash",
+    "title": "chocolate cake with chocolate syrup"
+  },
+  "Ice Cream": {
+    "url": "https://images.unsplash.com/photo-1629385744299-74b9cf013f52?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4MzEwNDB8MHwxfHNlYXJjaHwxfHxpY2UlMjBjcmVhbSUyMHNjb29wcyUyMGJvd2x8ZW58MHwwfHx8MTc5ODM3ODM3MHww&ixlib=rb-4.1.0&q=80&w=400",
+    "source": "unsplash",
+    "title": "Five small bowls of colorful ice cream scoops arranged in a row"
+  },
+  "Samosa": {
+    "url": "https://images.unsplash.com/photo-1601050690597-df0568f70950?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4MzEwNDB8MHwxfHNlYXJjaHwxfHxzYW1vc2ElMjBpbmRpYW4lMjBzbmFja3xlbnwwfDB8fHwxNzk4Mzc4Mzc0fDA&ixlib=rb-4.1.0&q=80&w=400",
+    "source": "unsplash",
+    "title": "Three golden fried samosas on a wooden tray with green chili and pomegranate seeds"
+  },
+  "Chole Bhature": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/Chole_Bhature_6.jpg/960px-Chole_Bhature_6.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "source": "wikimedia",
+    "title": "File:Chole Bhature 6.jpg"
+  },
+  "Chocolate": {
+    "url": "https://images.unsplash.com/photo-1626697556651-67ebdcb8cbd6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4MzEwNDB8MHwxfHNlYXJjaHwxfHxkYXJrJTIwY2hvY29sYXRlJTIwYmFyJTIwcGllY2VzfGVufDB8MHx8fDE3OTgzNzgzNzh8MA&ixlib=rb-4.1.0&q=80&w=400",
+    "source": "unsplash",
+    "title": "brown chocolate bar on black table"
+  },
+  "Hot Chocolate": {
+    "url": "https://images.unsplash.com/photo-1702165639524-252a1c1b1ab5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4MzEwNDB8MHwxfHNlYXJjaHwxfHxob3QlMjBjaG9jb2xhdGUlMjBtdWd8ZW58MHwwfHx8MTc5ODM3ODM4NHww&ixlib=rb-4.1.0&q=80&w=400",
+    "source": "unsplash",
+    "title": "a cup of hot chocolate sitting on top of a wooden board"
+  },
+  "Tomato Soup": {
+    "url": "https://images.unsplash.com/photo-1629978444632-9f63ba0eff47?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4MzEwNDB8MHwxfHNlYXJjaHwxfHx0b21hdG8lMjBzb3VwJTIwYm93bHxlbnwwfDB8fHwxNzk4Mzc4Mzg1fDA&ixlib=rb-4.1.0&q=80&w=400",
+    "source": "unsplash",
+    "title": "brown soup on white and blue ceramic bowl"
+  },
+  "French Fries": {
+    "url": "https://images.unsplash.com/photo-1630384060421-cb20d0e0649d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4MzEwNDB8MHwxfHNlYXJjaHwxfHxmcmVuY2glMjBmcmllcyUyMGNyaXNweXxlbnwwfDB8fHwxNzk4Mzc4Mzg2fDA&ixlib=rb-4.1.0&q=80&w=400",
+    "source": "unsplash",
+    "title": "a basket of french fries sitting on top of a wooden table"
+  },
+  "Bread Jam": {
+    "url": "https://images.unsplash.com/photo-1468577760773-139c2f1c335f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4MzEwNDB8MHwxfHNlYXJjaHwxfHx0b2FzdCUyMGJyZWFkJTIwd2l0aCUyMHN0cmF3YmVycnklMjBqYW18ZW58MHwwfHx8MTc5ODM3ODM4N3ww&ixlib=rb-4.1.0&q=80&w=400",
+    "source": "unsplash",
+    "title": "photo of bread with strawberry jam"
+  },
+  "Lemon Juice": {
+    "url": "https://images.unsplash.com/photo-1507281549113-040fcfef650e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4MzEwNDB8MHwxfHNlYXJjaHwxfHxmcmVzaCUyMGxlbW9uJTIwanVpY2UlMjBnbGFzc3xlbnwwfDB8fHwxNzk4Mzc4NDAyfDA&ixlib=rb-4.1.0&q=80&w=400",
+    "source": "unsplash",
+    "title": "lime juice on drinking glass beside sliced limes"
+  },
+  "Poha": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/c/cb/Kanda_Poha_is_Favourite_Breakfast_of_Maharashtrian_Peoples.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "source": "wikimedia",
+    "title": "File:Kanda Poha is Favourite Breakfast of Maharashtrian Peoples.jpg"
+  },
+  "Upma": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Rava_Upma_%28Suji_or_Semolina_Upma%29.JPG/960px-Rava_Upma_%28Suji_or_Semolina_Upma%29.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "source": "wikimedia",
+    "title": "File:Rava Upma (Suji or Semolina Upma).JPG"
+  },
+  "Coconut Water": {
+    "url": "https://images.unsplash.com/photo-1617611140379-0e0ec17cc45f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4MzEwNDB8MHwxfHNlYXJjaHwxfHxjb2NvbnV0JTIwd2F0ZXIlMjBmcmVzaCUyMGNvY29udXR8ZW58MHwwfHx8MTc5ODM3ODQxMnww&ixlib=rb-4.1.0&q=80&w=400",
+    "source": "unsplash",
+    "title": "green fruit on brown wooden table"
+  },
+  "Fruit Salad": {
+    "url": "https://images.unsplash.com/photo-1658431618511-adeba775bd66?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4MzEwNDB8MHwxfHNlYXJjaHwxfHxmcmVzaCUyMGZydWl0JTIwc2FsYWQlMjBib3dsfGVufDB8MHx8fDE3OTgzNzg0MjF8MA&ixlib=rb-4.1.0&q=80&w=400",
+    "source": "unsplash",
+    "title": "a table with fruits and vegetables"
+  },
+  "Roasted Peanuts": {
+    "url": "https://images.unsplash.com/photo-1635843122601-f09e510f17f7?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4MzEwNDB8MHwxfHNlYXJjaHwxfHxyb2FzdGVkJTIwcGVhbnV0cyUyMGJvd2x8ZW58MHwwfHx8MTc5ODM3ODQyM3ww&ixlib=rb-4.1.0&q=80&w=400",
+    "source": "unsplash",
+    "title": "a close up of a pile of nuts"
+  },
+  "Fresh Fruit Juice": {
+    "url": "https://images.unsplash.com/photo-1613478223719-2ab802602423?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4MzEwNDB8MHwxfHNlYXJjaHwxfHxmcmVzaCUyMG9yYW5nZSUyMGZydWl0JTIwanVpY2UlMjBnbGFzc3xlbnwwfDB8fHwxNzk4Mzc4NDM0fDA&ixlib=rb-4.1.0&q=80&w=400",
+    "source": "unsplash",
+    "title": "orange juice in clear drinking glass"
+  },
+  "ABC Juice": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/GlassOfJuice_and_carrots.JPG/960px-GlassOfJuice_and_carrots.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "source": "wikipedia",
+    "title": "GlassOfJuice_and_carrots.JPG"
+  },
+  "Aloo Paratha": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Triangle_paratha_%28cropped%29.JPG/960px-Triangle_paratha_%28cropped%29.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "source": "wikipedia",
+    "title": "Triangle_paratha_(cropped).JPG"
+  },
+  "Aloo Paratha with Curd": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Triangle_paratha_%28cropped%29.JPG/960px-Triangle_paratha_%28cropped%29.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "source": "wikipedia",
+    "title": "Triangle_paratha_(cropped).JPG"
+  },
+  "Banana Milkshake": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/Bananamilk.jpg/960px-Bananamilk.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "source": "wikipedia",
+    "title": "Bananamilk.jpg"
+  },
+  "Bread Omelet": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/FoodOmelete.jpg/960px-FoodOmelete.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "source": "wikipedia",
+    "title": "FoodOmelete.jpg"
+  },
+  "Chapati with Paneer Curry": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/Paneer_dal_vadi_and_chapati.jpg/960px-Paneer_dal_vadi_and_chapati.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "source": "wikimedia",
+    "title": "File:Paneer dal vadi and chapati.jpg"
+  },
+  "Chapati with Sabzi": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/2_Chapati_warm_and_ready_to_be_eaten.jpg/960px-2_Chapati_warm_and_ready_to_be_eaten.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "source": "wikipedia",
+    "title": "2_Chapati_warm_and_ready_to_be_eaten.jpg"
+  },
+  "Cheese Sandwich": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Classic_Grilled_Cheese_Sandwich_%2825791331763%29_%28cropped%29.jpg/960px-Classic_Grilled_Cheese_Sandwich_%2825791331763%29_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "source": "wikipedia",
+    "title": "Classic_Grilled_Cheese_Sandwich_(25791331763)_(cropped).jpg"
+  },
+  "Chicken Biryani": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/%22Hyderabadi_Dum_Biryani%22.jpg/960px-%22Hyderabadi_Dum_Biryani%22.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "source": "wikipedia",
+    "title": "\"Hyderabadi_Dum_Biryani\".jpg"
+  },
+  "Chicken Soup": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Chicken_Noodle_Soup.jpg/960px-Chicken_Noodle_Soup.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "source": "wikipedia",
+    "title": "Chicken_Noodle_Soup.jpg"
+  },
+  "Chocolate Brownie": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Chocolatebrownie.JPG/960px-Chocolatebrownie.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "source": "wikipedia",
+    "title": "Chocolatebrownie.JPG"
+  },
+  "Chocolate Ice Cream": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/e/ea/Ice_cream_cone_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+    "source": "wikipedia",
+    "title": "Ice_cream_cone_(cropped).jpg"
+  },
+  "Coconut Rice": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Nasi_Liwet_Solo.jpg/960px-Nasi_Liwet_Solo.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "source": "wikipedia",
+    "title": "Nasi_Liwet_Solo.jpg"
+  },
+  "Curd Rice": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Curd_Rice.jpg/960px-Curd_Rice.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "source": "wikipedia",
+    "title": "Curd_Rice.jpg"
+  },
+  "Dal Khichdi": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/6/63/Dall_Khichdi.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+    "source": "wikipedia",
+    "title": "Dall_Khichdi.jpg"
+  },
+  "Egg Dosa": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Egg_Dosa-MB42.jpg/960px-Egg_Dosa-MB42.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "source": "wikimedia",
+    "title": "File:Egg Dosa-MB42.jpg"
+  },
+  "Gulab Jamun": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/c/c1/Gulab-jamun-wallpaper-1.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+    "source": "wikipedia",
+    "title": "Gulab-jamun-wallpaper-1.jpg"
+  },
+  "Hot Tea": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Longjing_tea_steeping_in_gaiwan.jpg/960px-Longjing_tea_steeping_in_gaiwan.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "source": "wikipedia",
+    "title": "Longjing_tea_steeping_in_gaiwan.jpg"
+  },
+  "Idli with Chutney": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Coconut_Chutney_-_Home_Made.JPG/960px-Coconut_Chutney_-_Home_Made.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "source": "wikipedia",
+    "title": "Coconut_Chutney_-_Home_Made.JPG"
+  },
+  "Idli with Sambar": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/1/11/Idli_Sambar.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+    "source": "wikipedia",
+    "title": "Idli_Sambar.JPG"
+  },
+  "Jalebi": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Basavanagudi_Kadalekai_Parishe_%282025%29_Bangalore_%2886%29.jpg/960px-Basavanagudi_Kadalekai_Parishe_%282025%29_Bangalore_%2886%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "source": "wikipedia",
+    "title": "Basavanagudi_Kadalekai_Parishe_(2025)_Bangalore_(86).jpg"
+  },
+  "Lemon Rice": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/Chitranna_and_Payasa.jpg/960px-Chitranna_and_Payasa.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "source": "wikipedia",
+    "title": "Chitranna_and_Payasa.jpg"
+  },
+  "Maggi Noodles": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Maggie_noodles_cooked_with_egg.jpg/960px-Maggie_noodles_cooked_with_egg.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "source": "wikimedia",
+    "title": "File:Maggie noodles cooked with egg.jpg"
+  },
+  "Mango Shake": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/Mangos_-_single_and_halved.jpg/960px-Mangos_-_single_and_halved.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "source": "wikipedia",
+    "title": "Mangos_-_single_and_halved.jpg"
+  },
+  "Masala Chai with Biscuits": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/8/89/Chai_In_Sakora.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+    "source": "wikipedia",
+    "title": "Chai_In_Sakora.jpg"
+  },
+  "Momos": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Momo_nepal.jpg/960px-Momo_nepal.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "source": "wikipedia",
+    "title": "Momo_nepal.jpg"
+  },
+  "Murukku": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/A_Traditional_Tamil_Snack_Murukku.jpg/960px-A_Traditional_Tamil_Snack_Murukku.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "source": "wikipedia",
+    "title": "A_Traditional_Tamil_Snack_Murukku.jpg"
+  },
+  "Oats with Milk and Bananas": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Oatmeal.jpg/960px-Oatmeal.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "source": "wikipedia",
+    "title": "Oatmeal.jpg"
+  },
+  "Pakora": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Onion_pakora_-_a.jpg/960px-Onion_pakora_-_a.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "source": "wikipedia",
+    "title": "Onion_pakora_-_a.jpg"
+  },
+  "Paneer Butter Masala": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Shahi_panner.jpg/960px-Shahi_panner.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "source": "wikipedia",
+    "title": "Shahi_panner.jpg"
+  },
+  "Paneer Sandwich": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Club_sandwich_at_Caf%C3%A9_Picnic.jpg/960px-Club_sandwich_at_Caf%C3%A9_Picnic.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "source": "wikipedia",
+    "title": "Club_sandwich_at_Café_Picnic.jpg"
+  },
+  "Paneer Tikka": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/Paneer_tikka.jpg/960px-Paneer_tikka.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "source": "wikipedia",
+    "title": "Paneer_tikka.jpg"
+  },
+  "Pani Puri": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Pani_Puri1.JPG/960px-Pani_Puri1.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "source": "wikipedia",
+    "title": "Pani_Puri1.JPG"
+  },
+  "Pav Bhaji": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/4/4a/Bambayya_Pav_bhaji.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+    "source": "wikipedia",
+    "title": "Bambayya_Pav_bhaji.jpg"
+  },
+  "Payasam": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Kheer.jpg/960px-Kheer.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "source": "wikipedia",
+    "title": "Kheer.jpg"
+  },
+  "Peanut Butter Sandwich": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/Peanut-Butter-Jelly-Sandwich.jpg/960px-Peanut-Butter-Jelly-Sandwich.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "source": "wikipedia",
+    "title": "Peanut-Butter-Jelly-Sandwich.jpg"
+  },
+  "Pongal": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Ven_pongal_with_sambar_and_chutney.jpg/960px-Ven_pongal_with_sambar_and_chutney.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "source": "wikipedia",
+    "title": "Ven_pongal_with_sambar_and_chutney.jpg"
+  },
+  "Rasmalai": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/Ras_Malai_2.JPG/960px-Ras_Malai_2.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "source": "wikipedia",
+    "title": "Ras_Malai_2.JPG"
+  },
+  "Rava Dosa": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/Dosa_at_Sri_Ganesha_Restauran%2C_Bangkok_%2844570742744%29.jpg/960px-Dosa_at_Sri_Ganesha_Restauran%2C_Bangkok_%2844570742744%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "source": "wikipedia",
+    "title": "Dosa_at_Sri_Ganesha_Restauran,_Bangkok_(44570742744).jpg"
+  },
+  "Rice and Dal": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/6/63/Dall_Khichdi.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+    "source": "wikipedia",
+    "title": "Dall_Khichdi.jpg"
+  },
+  "Rice with Rasam": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/Rasam.JPG/960px-Rasam.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "source": "wikipedia",
+    "title": "Rasam.JPG"
+  },
+  "Sambar Rice": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Pumpkin_sambar.JPG/960px-Pumpkin_sambar.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "source": "wikipedia",
+    "title": "Pumpkin_sambar.JPG"
+  },
+  "Sweet Corn": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/7/79/VegCorn.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+    "source": "wikipedia",
+    "title": "VegCorn.jpg"
+  },
+  "Sweet Lassi": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/Salt_lassi.jpg/960px-Salt_lassi.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "source": "wikipedia",
+    "title": "Salt_lassi.jpg"
+  },
+  "Tomato Rice": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Mexican_rice_144235.jpg/960px-Mexican_rice_144235.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "source": "wikipedia",
+    "title": "Mexican_rice_144235.jpg"
+  },
+  "Veg Pulao": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Vegetable_pulao.JPG/960px-Vegetable_pulao.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "source": "wikimedia",
+    "title": "File:Vegetable pulao.JPG"
+  },
+  "Vegetable Pulao": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Veg_Pulao_%28Indian_fried_rice%29.jpg/960px-Veg_Pulao_%28Indian_fried_rice%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "source": "wikimedia",
+    "title": "File:Veg Pulao (Indian fried rice).jpg"
+  },
+  "Vegetable Upma": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/A_photo_of_Upma.jpg/960px-A_photo_of_Upma.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "source": "wikipedia",
+    "title": "A_photo_of_Upma.jpg"
+  },
+  "Plain Dosa": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Plain_dosa_with_tamato_coconut_chutney.jpg/960px-Plain_dosa_with_tamato_coconut_chutney.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "source": "wikimedia",
+    "title": "File:Plain dosa with tamato coconut chutney.jpg"
+  },
+  "Ragi Dosa": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/Dosa_at_Sri_Ganesha_Restauran%2C_Bangkok_%2844570742744%29.jpg/960px-Dosa_at_Sri_Ganesha_Restauran%2C_Bangkok_%2844570742744%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "source": "wikipedia",
+    "title": "Dosa_at_Sri_Ganesha_Restauran,_Bangkok_(44570742744).jpg"
+  },
+  "Burger": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/RedDot_Burger.jpg/960px-RedDot_Burger.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "source": "wikipedia",
+    "title": "RedDot_Burger.jpg"
+  }
+}

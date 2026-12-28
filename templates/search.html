@@ -15,7 +15,7 @@
     <form action="{{ url_for('search_food') }}" method="GET" class="flex flex-col sm:flex-row gap-gutter-sm max-w-2xl">
       <div class="relative flex-1">
         <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
-        <input type="search" name="q" value="{{ query }}" placeholder="Search ramen, dosa, mac &amp; cheese, smoothie..."
+        <input type="search" name="q" value="{{ query }}" placeholder="Search pani puri, masala dosa, biryani, curd rice, gulab jamun..."
                class="w-full rounded-full bg-light-surface-container-lowest border border-light-outline-variant pl-11 pr-4 py-3 text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary">
       </div>
       <button type="submit"
@@ -25,7 +25,7 @@
     </form>
 
     <div class="flex flex-wrap gap-gutter-xs">
-      {% for term in ['Ramen', 'Buddha Bowl', 'Mac & Cheese', 'Smoothie', 'Lava Cake', 'Turmeric'] %}
+      {% for term in ['Masala Dosa', 'Pani Puri', 'Chicken Biryani', 'Curd Rice', 'Gulab Jamun', 'Maggi Noodles'] %}
       <a href="{{ url_for('search_food', q=term) }}"
          class="inline-flex items-center px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant font-label text-label-sm hover:bg-light-secondary-container hover:text-light-on-secondary-container transition-colors duration-state-change">
         {{ term }}
@@ -46,31 +46,31 @@
     {% if results %}
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg">
       {% for meal in results %}
-      <a href="{{ url_for('restaurants', food=meal.name, mood=meal.moods[0]) }}"
-         class="card-lift w-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
-        <header class="flex items-start justify-between gap-gutter-md">
-          <div class="flex flex-col gap-gutter-xs">
-            <h3 class="font-headline text-title-lg text-light-on-surface">{{ meal.name }}</h3>
-            <p class="font-body text-body-sm text-light-on-surface-variant tabular-nums">{{ meal.restaurant }} · {{ meal.distance }} · {{ meal.eta }}</p>
+      <article class="card-lift w-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+        <a href="{{ url_for('restaurants', food=meal.name, mood=meal.moods[0]) }}" class="flex flex-col gap-gutter-md flex-1">
+          <header class="flex items-start justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <h3 class="font-headline text-title-lg text-light-on-surface">{{ meal.name }}</h3>
+              <p class="font-body text-body-sm text-light-on-surface-variant tabular-nums">{{ meal.restaurant }} · {{ meal.distance }} · {{ meal.eta }}</p>
+            </div>
+            <span class="font-label text-label-lg text-light-primary tabular-nums shrink-0">₹{{ meal.price|int }}</span>
+          </header>
+          <div class="overflow-hidden rounded-md bg-light-surface-container">
+            <img src="{{ meal.image }}" alt="{{ meal.alt }}" class="w-full h-44 object-cover">
           </div>
-          <span class="font-label text-label-lg text-light-primary tabular-nums">₹{{ meal.price|int }}</span>
-        </header>
-        <div class="overflow-hidden rounded-md bg-light-surface-container">
-          <img src="{{ meal.image }}" alt="{{ meal.alt }}" class="w-full h-44 object-cover">
-        </div>
-        <div class="flex flex-col gap-gutter-sm">
           <p class="font-body text-body-md text-light-on-surface-variant">{{ meal.description }}</p>
-          <div class="flex items-center justify-between gap-gutter-sm">
-            <span class="inline-flex items-center px-gutter-md py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">
-              {{ meal.tag }}
-            </span>
-            <span class="inline-flex items-center gap-gutter-xs font-label text-label-md text-light-primary">
-              Order from hotels
-              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
-            </span>
-          </div>
+        </a>
+        <div class="flex items-center justify-between gap-gutter-sm pt-1 border-t border-light-outline-variant/50">
+          <span class="inline-flex items-center px-gutter-md py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">
+            {{ meal.tag }}
+          </span>
+          <button type="button" data-food="{{ meal.name }}" data-kitchen="{{ meal.restaurant }}"
+                  class="js-add-to-cart inline-flex items-center gap-1 px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary font-label text-label-sm hover:bg-light-primary-container transition-colors cursor-pointer shrink-0">
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">add_shopping_cart</span>
+            <span>Add to cart</span>
+          </button>
         </div>
-      </a>
+      </article>
       {% endfor %}
     </div>
     {% else %}
