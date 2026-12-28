@@ -1,5 +1,9 @@
 # MoodMeal – AI-Based Mood Detection and Food Recommendation System
 
+## 🚀 Live Application
+
+**Try the application here:** [Live Demo](https://moodmeal-ai-u2ia.onrender.com/)
+
 ## Overview
 
 MoodMeal is an intelligent, mood-based food recommendation web application designed to make food discovery more personalized and interactive. The system identifies a user's emotional state through facial expression and voice-based mood detection and provides food recommendations based on the detected mood.
